@@ -8,71 +8,74 @@ datasource db {
 }
 
 model Project {
-  id                       String                   @id @default(cuid())
-  name                     String
-  createdAt                DateTime                 @default(now())
-  updatedAt                DateTime                 @default(now()) @updatedAt
-  users                    User[]
-  setting                  ProjectSetting?
-  categories               Category[]
-  sources                  Source[]
-  savingSpendings          SavingSpending[]
-  subscriptions            Subscription[]
-  expenses                 Expense[]
-  forecasts                Forecast[]
-  subcategories            Subcategory[]
-  savingSpendingCategories SavingSpendingCategory[]
-  expenseComponents        ExpenseComponent[]
-  forecastLineItems        ForecastLineItem[]
-  bankConnections          BankConnection[]
-  updatedById              String?
-  updatedBy                User?                    @relation("ProjectUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  id                           String                        @id @default(cuid())
+  name                         String
+  createdAt                    DateTime                      @default(now())
+  updatedAt                    DateTime                      @default(now()) @updatedAt
+  users                        User[]
+  setting                      ProjectSetting?
+  categories                   Category[]
+  sources                      Source[]
+  savingSpendings              SavingSpending[]
+  subscriptions                Subscription[]
+  subscriptionHistoricalPrices SubscriptionHistoricalPrice[]
+  expenses                     Expense[]
+  forecasts                    Forecast[]
+  subcategories                Subcategory[]
+  savingSpendingCategories     SavingSpendingCategory[]
+  expenseComponents            ExpenseComponent[]
+  forecastLineItems            ForecastLineItem[]
+  bankConnections              BankConnection[]
+  updatedById                  String?
+  updatedBy                    User?                         @relation("ProjectUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 }
 
 model User {
-  id                              String                   @id @default(cuid())
-  name                            String
-  email                           String                   @unique
-  emailVerified                   Boolean                  @default(false)
-  image                           String?
-  createdAt                       DateTime                 @default(now())
-  updatedAt                       DateTime                 @default(now()) @updatedAt
-  role                            String                   @default("user")
-  banned                          Boolean?                 @default(false)
-  banReason                       String?
-  banExpires                      DateTime?
-  onboardingCompletedAt           DateTime?
-  project                         Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId                       String
-  sessions                        Session[]
-  accounts                        Account[]
-  createdById                     String?
-  createdBy                       User?                    @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  createdProjectSettings          ProjectSetting[]         @relation("ProjectSettingCreatedBy")
-  updatedProjectSettings          ProjectSetting[]         @relation("ProjectSettingUpdatedBy")
-  createdSubcategories            Subcategory[]            @relation("SubcategoryCreatedBy")
-  updatedSubcategories            Subcategory[]            @relation("SubcategoryUpdatedBy")
-  createdCategories               Category[]               @relation("CategoryCreatedBy")
-  updatedCategories               Category[]               @relation("CategoryUpdatedBy")
-  createdSources                  Source[]                 @relation("SourceCreatedBy")
-  updatedSources                  Source[]                 @relation("SourceUpdatedBy")
-  createdSavingSpendings          SavingSpending[]         @relation("SavingSpendingCreatedBy")
-  updatedSavingSpendings          SavingSpending[]         @relation("SavingSpendingUpdatedBy")
-  createdSavingSpendingCategories SavingSpendingCategory[] @relation("SavingSpendingCategoryCreatedBy")
-  updatedSavingSpendingCategories SavingSpendingCategory[] @relation("SavingSpendingCategoryUpdatedBy")
-  createdSubscriptions            Subscription[]           @relation("SubscriptionCreatedBy")
-  updatedSubscriptions            Subscription[]           @relation("SubscriptionUpdatedBy")
-  createdExpenseComponents        ExpenseComponent[]       @relation("ExpenseComponentCreatedBy")
-  updatedExpenseComponents        ExpenseComponent[]       @relation("ExpenseComponentUpdatedBy")
-  createdForecasts                Forecast[]               @relation("ForecastCreatedBy")
-  updatedForecasts                Forecast[]               @relation("ForecastUpdatedBy")
-  createdExpenses                 Expense[]                @relation("ExpenseCreatedBy")
-  updatedExpenses                 Expense[]                @relation("ExpenseUpdatedBy")
-  createdBankConnections          BankConnection[]         @relation("BankConnectionCreatedBy")
-  updatedBankConnections          BankConnection[]         @relation("BankConnectionUpdatedBy")
-  updatedProjects                 Project[]                @relation("ProjectUpdatedBy")
-  createdUsers                    User[]                   @relation("UserCreatedBy")
-  createdForecastLineItems        ForecastLineItem[]       @relation("ForecastLineItemCreatedBy")
+  id                                  String                        @id @default(cuid())
+  name                                String
+  email                               String                        @unique
+  emailVerified                       Boolean                       @default(false)
+  image                               String?
+  createdAt                           DateTime                      @default(now())
+  updatedAt                           DateTime                      @default(now()) @updatedAt
+  role                                String                        @default("user")
+  banned                              Boolean?                      @default(false)
+  banReason                           String?
+  banExpires                          DateTime?
+  onboardingCompletedAt               DateTime?
+  project                             Project                       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId                           String
+  sessions                            Session[]
+  accounts                            Account[]
+  createdById                         String?
+  createdBy                           User?                         @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdProjectSettings              ProjectSetting[]              @relation("ProjectSettingCreatedBy")
+  updatedProjectSettings              ProjectSetting[]              @relation("ProjectSettingUpdatedBy")
+  createdSubcategories                Subcategory[]                 @relation("SubcategoryCreatedBy")
+  updatedSubcategories                Subcategory[]                 @relation("SubcategoryUpdatedBy")
+  createdCategories                   Category[]                    @relation("CategoryCreatedBy")
+  updatedCategories                   Category[]                    @relation("CategoryUpdatedBy")
+  createdSources                      Source[]                      @relation("SourceCreatedBy")
+  updatedSources                      Source[]                      @relation("SourceUpdatedBy")
+  createdSavingSpendings              SavingSpending[]              @relation("SavingSpendingCreatedBy")
+  updatedSavingSpendings              SavingSpending[]              @relation("SavingSpendingUpdatedBy")
+  createdSavingSpendingCategories     SavingSpendingCategory[]      @relation("SavingSpendingCategoryCreatedBy")
+  updatedSavingSpendingCategories     SavingSpendingCategory[]      @relation("SavingSpendingCategoryUpdatedBy")
+  createdSubscriptions                Subscription[]                @relation("SubscriptionCreatedBy")
+  updatedSubscriptions                Subscription[]                @relation("SubscriptionUpdatedBy")
+  createdSubscriptionHistoricalPrices SubscriptionHistoricalPrice[] @relation("SubscriptionHistoricalPriceCreatedBy")
+  updatedSubscriptionHistoricalPrices SubscriptionHistoricalPrice[] @relation("SubscriptionHistoricalPriceUpdatedBy")
+  createdExpenseComponents            ExpenseComponent[]            @relation("ExpenseComponentCreatedBy")
+  updatedExpenseComponents            ExpenseComponent[]            @relation("ExpenseComponentUpdatedBy")
+  createdForecasts                    Forecast[]                    @relation("ForecastCreatedBy")
+  updatedForecasts                    Forecast[]                    @relation("ForecastUpdatedBy")
+  createdExpenses                     Expense[]                     @relation("ExpenseCreatedBy")
+  updatedExpenses                     Expense[]                     @relation("ExpenseUpdatedBy")
+  createdBankConnections              BankConnection[]              @relation("BankConnectionCreatedBy")
+  updatedBankConnections              BankConnection[]              @relation("BankConnectionUpdatedBy")
+  updatedProjects                     Project[]                     @relation("ProjectUpdatedBy")
+  createdUsers                        User[]                        @relation("UserCreatedBy")
+  createdForecastLineItems            ForecastLineItem[]            @relation("ForecastLineItemCreatedBy")
 }
 
 model Session {
@@ -268,31 +271,52 @@ model SavingSpendingCategory {
 }
 
 model Subscription {
-  id                Int                @id @default(autoincrement())
+  id                Int                           @id @default(autoincrement())
   name              String
-  cost              Decimal            @db.Decimal(9, 2)
-  category          Category           @relation(fields: [categoryId, projectId], references: [id, projectId])
-  period            Int                @db.SmallInt
-  firstDate         DateTime           @db.Date
+  cost              Decimal                       @db.Decimal(9, 2)
+  category          Category                      @relation(fields: [categoryId, projectId], references: [id, projectId])
+  period            Int                           @db.SmallInt
+  firstDate         DateTime                      @db.Date
   // Restrict, not SetNull: composite FK — deleteSource nulls sourceId first.
-  source            Source?            @relation(fields: [sourceId, projectId], references: [id, projectId], onDelete: Restrict)
+  source            Source?                       @relation(fields: [sourceId, projectId], references: [id, projectId], onDelete: Restrict)
   active            Boolean
   categoryId        Int
-  subcategory       Subcategory?       @relation(fields: [subcategoryId, projectId], references: [id, projectId])
+  subcategory       Subcategory?                  @relation(fields: [subcategoryId, projectId], references: [id, projectId])
   subcategoryId     Int?
   sourceId          Int?
   Expenses          Expense[]
   forecastLineItems ForecastLineItem[]
-  project           Project            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  priceHistory      SubscriptionHistoricalPrice[]
+  project           Project                       @relation(fields: [projectId], references: [id], onDelete: Restrict)
   projectId         String
-  createdAt         DateTime           @default(now())
+  createdAt         DateTime                      @default(now())
   createdById       String?
-  createdBy         User?              @relation("SubscriptionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  updatedAt         DateTime           @default(now()) @updatedAt
+  createdBy         User?                         @relation("SubscriptionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedAt         DateTime                      @default(now()) @updatedAt
   updatedById       String?
-  updatedBy         User?              @relation("SubscriptionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedBy         User?                         @relation("SubscriptionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@unique([id, projectId])
+}
+
+// A past price of a subscription: it applied to payments before untilDate.
+// The current price lives on Subscription.cost.
+model SubscriptionHistoricalPrice {
+  id             Int          @id @default(autoincrement())
+  subscription   Subscription @relation(fields: [subscriptionId, projectId], references: [id, projectId], onDelete: Cascade)
+  subscriptionId Int
+  cost           Decimal      @db.Decimal(9, 2)
+  untilDate      DateTime     @db.Date
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId      String
+  createdAt      DateTime     @default(now())
+  createdById    String?
+  createdBy      User?        @relation("SubscriptionHistoricalPriceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedAt      DateTime     @default(now()) @updatedAt
+  updatedById    String?
+  updatedBy      User?        @relation("SubscriptionHistoricalPriceUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([subscriptionId, untilDate])
 }
 
 model Expense {
