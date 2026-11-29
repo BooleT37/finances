@@ -1,11 +1,12 @@
 import { Select } from '@mantine/core';
 import { useMolecule } from 'bunshi/react';
+import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAvailableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
-import { findByIdOrThrow } from '~/shared/utils/getOrThrow';
+import { getSubscriptionCostAt } from '~/features/subscriptions/utils/priceHistory';
 
 import { TransactionSidebarMolecule } from '../../transactionSidebarMolecule';
 import type { TransactionFormType } from '../transactionFormValues';
@@ -46,16 +47,22 @@ export function SubscriptionField({ form }: Props) {
       if (!availableSubscriptions) {
         return;
       }
-      const sub = findByIdOrThrow(
-        availableSubscriptions.map((s) => s.subscription),
-        Number(subscriptionId),
-        'Subscription',
+      const available = availableSubscriptions.find(
+        (s) => s.subscription.id === Number(subscriptionId),
       );
+      if (!available) {
+        throw new Error(`Subscription with id ${subscriptionId} not found`);
+      }
+      const sub = available.subscription;
       if (!form.values.name) {
         form.setFieldValue('name', sub.name);
       }
       if (!form.values.cost) {
-        form.setFieldValue('cost', sub.cost.toString());
+        const cost =
+          form.values.date === null
+            ? available.cost
+            : getSubscriptionCostAt(sub, dayjs(form.values.date));
+        form.setFieldValue('cost', cost.toString());
       }
       if (form.values.source === null && sub.sourceId !== null) {
         form.setFieldValue('source', String(sub.sourceId));
