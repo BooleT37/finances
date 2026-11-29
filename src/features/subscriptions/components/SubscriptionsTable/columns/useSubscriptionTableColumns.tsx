@@ -12,6 +12,7 @@ import type { Subscription } from '../../../schema';
 import { useOpenChangeSubscriptionPriceModal } from '../../ChangeSubscriptionPriceModal/ChangeSubscriptionPriceModal';
 import classes from '../SubscriptionsTable.module.css';
 import { SubscriptionDateCellEdit } from './SubscriptionDateCellEdit';
+import { SubscriptionPriceCell } from './SubscriptionPriceCell';
 import { SubscriptionSourceCellEdit } from './SubscriptionSourceCellEdit';
 
 export function useSubscriptionTableColumns(
@@ -62,8 +63,12 @@ export function useSubscriptionTableColumns(
             }
           },
         }),
-        Cell: ({ row }) =>
-          `${costToString(row.original.cost.abs())} / ${getPeriodLabel(row.original.period)}`,
+        Cell: ({ row }) => (
+          <SubscriptionPriceCell
+            subscription={row.original}
+            periodLabel={getPeriodLabel(row.original.period)}
+          />
+        ),
         AggregatedCell: ({ cell }) =>
           `${costToString(new Decimal(cell.getValue<number>()))} ${t('columns.monthlyTotal')}`,
         Footer: () => {

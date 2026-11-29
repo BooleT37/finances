@@ -73,6 +73,8 @@
     "priceLabel": "Цена",
     "delete": "Удалить цену",
     "sinceLabel": "с",
-    "currentSinceLabel": "Текущая цена с"
+    "currentSinceLabel": "Текущая цена с",
+    "sinceDate": "с {{date}}",
+    "current": "(текущая)"
   }
 }

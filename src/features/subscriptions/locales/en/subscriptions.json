@@ -73,6 +73,8 @@
     "priceLabel": "Price",
     "delete": "Delete price",
     "sinceLabel": "since",
-    "currentSinceLabel": "Current price since"
+    "currentSinceLabel": "Current price since",
+    "sinceDate": "since {{date}}",
+    "current": "(current)"
   }
 }
