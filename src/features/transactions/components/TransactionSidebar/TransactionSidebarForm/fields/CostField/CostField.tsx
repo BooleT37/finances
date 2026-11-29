@@ -9,6 +9,7 @@ import { ComponentsModal } from '../../../ComponentsModal/ComponentsModal';
 import { TransactionSidebarMolecule } from '../../../transactionSidebarMolecule';
 import type { TransactionFormType } from '../../transactionFormValues';
 import { ComponentsHint } from './ComponentsHint';
+import { SubscriptionPriceWarning } from './SubscriptionPriceWarning';
 
 const costRegex = /^-?\d+(?:\.\d+)?$/;
 
@@ -64,6 +65,7 @@ export function CostField({ form }: Props) {
             components={form.values.components}
           />
         )}
+        <SubscriptionPriceWarning form={form} />
       </Stack>
 
       <ComponentsModal

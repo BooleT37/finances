@@ -117,5 +117,14 @@
       "title": "From savings",
       "content": "When adding an expense you can choose the \"From savings\" type. In that case the expense won't be counted in the monthly spending total."
     }
+  },
+  "subscriptionPrice": {
+    "warning": "The subscription price is {{price}}",
+    "update": "Update the subscription price",
+    "confirmTitle": "Update the subscription price?",
+    "confirmMessage": "The price of «{{name}}» from {{date}} will change: <price></price>",
+    "confirmNote": "The old price will be kept in the price history.",
+    "confirm": "Update",
+    "cancel": "Cancel"
   }
 }
