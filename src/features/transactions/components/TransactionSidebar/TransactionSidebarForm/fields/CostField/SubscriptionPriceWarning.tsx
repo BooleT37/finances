@@ -6,10 +6,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getSubscriptionMapQueryOptions } from '~/features/subscriptions/facets/subscriptionMap';
+import { getMismatchedSubscriptionCost } from '~/features/subscriptions/utils/priceHistory';
 import { costToString } from '~/shared/utils/costToString';
 import { getOrThrow } from '~/shared/utils/getOrThrow';
 
-import { getMismatchedSubscriptionCost } from '../../../../../utils/getMismatchedSubscriptionCost';
 import { useOpenUpdateSubscriptionPriceModal } from '../../../../UpdateSubscriptionPriceModal/UpdateSubscriptionPriceModal';
 import type { TransactionFormType } from '../../transactionFormValues';
 

@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import dayjs from 'dayjs';
 import Decimal from 'decimal.js';
 
+import { setSubscriptionPriceFromInTransaction } from '~/features/subscriptions/utils/writeSubscriptionPrices';
 import { transactionWithComponentsSchema } from '~/features/transactions/schema';
 import { authMiddleware } from '~/middlewares/authMiddleware';
 import { trackInput } from '~/middlewares/tracking/trackInput';
@@ -102,6 +103,7 @@ export const importTransactions = createServerFn({ method: 'POST' })
           suggestedValue: 'send',
         },
       },
+      subscriptionPriceChanges: { from: 'send', cost: 'send' },
     }),
   ])
   .validator((input: ImportTransactionsInput) =>
@@ -126,6 +128,20 @@ export const importTransactions = createServerFn({ method: 'POST' })
         })),
         include: { category: true },
       });
+      const priceChanges = [...(data.subscriptionPriceChanges ?? [])].sort(
+        (a, b) => a.from.localeCompare(b.from),
+      );
+      for (const change of priceChanges) {
+        await setSubscriptionPriceFromInTransaction(
+          tx,
+          {
+            subscriptionId: change.subscriptionId,
+            projectId: context.projectId,
+            userId: context.userId,
+          },
+          { from: dayjs(change.from), cost: new Decimal(change.cost) },
+        );
+      }
       if (data.fromBank) {
         await tx.bankConnection.updateMany({
           where: { sourceId: data.sourceId, projectId: context.projectId },

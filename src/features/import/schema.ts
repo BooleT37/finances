@@ -17,10 +17,20 @@ export const importTransactionItemSchema = z.object({
     .optional(),
 });
 
+export const subscriptionPriceChangeSchema = z.object({
+  subscriptionId: z.number(),
+  from: z.string(),
+  cost: z.string(),
+});
+export type SubscriptionPriceChange = z.infer<
+  typeof subscriptionPriceChangeSchema
+>;
+
 export const importTransactionsSchema = z.object({
   sourceId: z.number(),
   fromBank: z.boolean(),
   transactions: z.array(importTransactionItemSchema),
+  subscriptionPriceChanges: z.array(subscriptionPriceChangeSchema).optional(),
 });
 export type ImportTransactionItem = z.infer<typeof importTransactionItemSchema>;
 export type ImportTransactionsInput = z.infer<typeof importTransactionsSchema>;

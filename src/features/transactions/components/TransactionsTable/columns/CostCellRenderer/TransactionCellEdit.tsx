@@ -7,12 +7,12 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getSubscriptionMapQueryOptions } from '~/features/subscriptions/facets/subscriptionMap';
+import { getMismatchedSubscriptionCost } from '~/features/subscriptions/utils/priceHistory';
 import { EditableCellInput } from '~/shared/components/EditableCellInput';
 import { adaptCost } from '~/shared/utils/adaptCost';
 import { getOrThrow } from '~/shared/utils/getOrThrow';
 import { costRegex } from '~/shared/utils/table/validation';
 
-import { getMismatchedSubscriptionCost } from '../../../../utils/getMismatchedSubscriptionCost';
 import { useOpenSubscriptionPriceMismatchModal } from '../../../SubscriptionPriceMismatchModal/SubscriptionPriceMismatchModal';
 import { TransactionSidebarMolecule } from '../../../TransactionSidebar/transactionSidebarMolecule';
 import { TransactionInlineEditMolecule } from '../../transactionInlineEditMolecule';

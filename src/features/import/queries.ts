@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { getSubscriptionsQueryOptions } from '~/features/subscriptions/queries';
 import { getTransactionsQueryOptions } from '~/features/transactions/queries';
 import { transactionWithComponentsSchema } from '~/features/transactions/schema';
 import { sortTransactions } from '~/features/transactions/utils/sortTransactions';
@@ -97,6 +98,9 @@ export function useImportTransactions() {
       }
       if (input.fromBank) {
         await queryClient.invalidateQueries(getBankConnectionsQueryOptions());
+      }
+      if (input.subscriptionPriceChanges?.length) {
+        await queryClient.invalidateQueries(getSubscriptionsQueryOptions());
       }
     },
   });

@@ -11,7 +11,7 @@ import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { type Dayjs } from 'dayjs';
+import dayjs, { type Dayjs } from 'dayjs';
 import Decimal from 'decimal.js';
 import { useAtom, useAtomValue } from 'jotai';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -29,8 +29,13 @@ import {
   getCategorySuggestionsQueryOptions,
   useImportTransactions,
 } from '~/features/import/queries';
+import type {
+  ImportTransactionItem,
+  SubscriptionPriceChange,
+} from '~/features/import/schema';
 import { getProjectSettingsQueryOptions } from '~/features/projectSettings/queries';
 import { getSubscriptionsQueryOptions } from '~/features/subscriptions/queries';
+import { getMismatchedSubscriptionCost } from '~/features/subscriptions/utils/priceHistory';
 import { getTransactionsQueryOptions } from '~/features/transactions/queries';
 import { TextWithTooltipIcon } from '~/shared/components/TextWithTooltipIcon';
 import { ISO_DATE_FORMAT } from '~/shared/constants';
@@ -44,6 +49,10 @@ import { categorySuggestionsOffHintHiddenAtom } from './categorySuggestionsOffHi
 import { useOfferedSubscriptions } from './importedTransactionCategoryTree';
 import { ImportedTransactionRow } from './ImportedTransactionRow';
 import styles from './ImportedTransactionsModal.module.css';
+import {
+  type SubscriptionPriceUpdate,
+  SubscriptionPriceUpdatesModal,
+} from './SubscriptionPriceUpdatesModal';
 import { usePrefillCategorySuggestions } from './usePrefillCategorySuggestions';
 
 export interface ImportedTransactionRowValues {
@@ -109,6 +118,10 @@ export function ImportedTransactionsModal({
   );
   const { data: subscriptions = [] } = useQuery(getSubscriptionsQueryOptions());
   const importTransactions = useImportTransactions();
+  const [pendingImport, setPendingImport] = useState<{
+    items: ImportTransactionItem[];
+    priceUpdates: SubscriptionPriceUpdate[];
+  } | null>(null);
   const triggerFlash = useFlashTrigger(TableFlash.Transactions);
 
   const isDuplicateFn = useMemo(
@@ -300,10 +313,54 @@ export function ImportedTransactionsModal({
       ];
     });
 
+    const priceUpdates = items.flatMap(
+      (item, index): SubscriptionPriceUpdate[] => {
+        if (item.subscriptionId === null) {
+          return [];
+        }
+        const subscription = findByIdOrThrow(
+          subscriptions,
+          item.subscriptionId,
+          'Subscription',
+        );
+        const date = dayjs(item.date);
+        const newCost = new Decimal(item.cost);
+        const oldCost = getMismatchedSubscriptionCost(
+          subscription,
+          date,
+          newCost,
+        );
+        return oldCost === null
+          ? []
+          : [
+              {
+                key: String(index),
+                subscriptionId: subscription.id,
+                subscriptionName: subscription.name,
+                date,
+                oldCost,
+                newCost,
+              },
+            ];
+      },
+    );
+    if (priceUpdates.length > 0) {
+      setPendingImport({ items, priceUpdates });
+      return;
+    }
+
+    await runImport(items, []);
+  };
+
+  const runImport = async (
+    items: ImportTransactionItem[],
+    subscriptionPriceChanges: SubscriptionPriceChange[],
+  ) => {
     const created = await importTransactions.mutateAsync({
       sourceId,
       fromBank,
       transactions: items,
+      subscriptionPriceChanges,
     });
     triggerFlash(created.map((tx) => ({ id: transactionRowId(tx.id) })));
     notifications.show({
@@ -476,6 +533,24 @@ export function ImportedTransactionsModal({
           </Button>
         </Group>
       </form>
+      {pendingImport && (
+        <SubscriptionPriceUpdatesModal
+          updates={pendingImport.priceUpdates}
+          importing={importTransactions.isPending}
+          onUpdate={(selected) =>
+            void runImport(
+              pendingImport.items,
+              selected.map((update) => ({
+                subscriptionId: update.subscriptionId,
+                from: update.date.format(ISO_DATE_FORMAT),
+                cost: update.newCost.abs().toFixed(2),
+              })),
+            )
+          }
+          onSkip={() => void runImport(pendingImport.items, [])}
+          onCancel={() => setPendingImport(null)}
+        />
+      )}
     </Modal>
   );
 }

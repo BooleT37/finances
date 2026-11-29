@@ -75,5 +75,15 @@
     },
     "connect": "Connect a bank account",
     "reconnect": "Connect the bank account again"
+  },
+  "subscriptionPrices": {
+    "title": "Update subscription prices?",
+    "message": "These transactions differ from their subscriptions' prices. The checked subscriptions get the new price from the transaction date.",
+    "row": "«{{name}}», {{date}}:",
+    "note": "The old prices are kept in the price history.",
+    "cancel": "Cancel",
+    "skip": "Don't update subscriptions",
+    "updateAll": "Update subscriptions",
+    "updateSelected": "Update selected"
   }
 }
