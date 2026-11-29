@@ -11,10 +11,12 @@ import {
   createSubscription,
   deleteSubscription,
   fetchAllSubscriptions,
+  setSubscriptionPriceFrom,
   updateSubscription,
 } from './api';
 import type {
   CreateSubscriptionInput,
+  SetSubscriptionPriceFromInput,
   Subscription,
   UpdateSubscriptionInput,
 } from './schema';
@@ -57,6 +59,21 @@ export const getUpdateSubscriptionMutationOptions = (
 export function useUpdateSubscription() {
   const queryClient = useQueryClient();
   return useMutation(getUpdateSubscriptionMutationOptions(queryClient));
+}
+
+export const getSetSubscriptionPriceFromMutationOptions = (
+  queryClient: QueryClient,
+) =>
+  mutationOptions({
+    mutationFn: (input: SetSubscriptionPriceFromInput) =>
+      setSubscriptionPriceFrom({ data: input }),
+    onSuccess: () =>
+      queryClient.invalidateQueries(getSubscriptionsQueryOptions()),
+  });
+
+export function useSetSubscriptionPriceFrom() {
+  const queryClient = useQueryClient();
+  return useMutation(getSetSubscriptionPriceFromMutationOptions(queryClient));
 }
 
 export function useDeleteSubscription() {

@@ -12,21 +12,49 @@ import { assertOwnedByProject } from '~/shared/utils/assertOwnedByProject';
 import {
   type CreateSubscriptionInput,
   createSubscriptionSchema,
+  type SetSubscriptionPriceFromInput,
+  setSubscriptionPriceFromSchema,
   subscriptionSchema,
   type UpdateSubscriptionInput,
   updateSubscriptionSchema,
 } from './schema';
+import { arePricePeriodDatesValid } from './utils/priceHistory';
+import {
+  readSubscription,
+  setSubscriptionPriceFromInTransaction,
+  writePriceHistory,
+} from './utils/writeSubscriptionPrices';
 
-type SubscriptionWithCategory = Prisma.SubscriptionGetPayload<{
-  include: { category: true };
+const subscriptionInclude = {
+  category: true,
+  priceHistory: { orderBy: { untilDate: 'asc' } },
+} satisfies Prisma.SubscriptionInclude;
+
+type SubscriptionWithRelations = Prisma.SubscriptionGetPayload<{
+  include: typeof subscriptionInclude;
 }>;
 
-function encodeSubscription(s: SubscriptionWithCategory) {
+function encodeSubscription(s: SubscriptionWithRelations) {
   return subscriptionSchema.encode({
     ...s,
     cost: adaptCost(s.cost, s.category.isIncome),
     firstDate: dayjs(s.firstDate),
+    priceHistory: s.priceHistory.map((price) => ({
+      untilDate: dayjs(price.untilDate),
+      cost: adaptCost(price.cost, s.category.isIncome),
+    })),
   });
+}
+
+function assertPriceHistoryFitsFirstDate(
+  firstDate: dayjs.Dayjs,
+  untilDates: dayjs.Dayjs[],
+) {
+  if (!arePricePeriodDatesValid(firstDate, untilDates)) {
+    throw new Error(
+      'Price history dates must be ascending and after the first payment date',
+    );
+  }
 }
 
 export const fetchAllSubscriptions = createServerFn({ method: 'GET' })
@@ -35,7 +63,7 @@ export const fetchAllSubscriptions = createServerFn({ method: 'GET' })
     const subscriptions = await prisma.subscription.findMany({
       where: { projectId: context.projectId },
       orderBy: { name: 'asc' },
-      include: { category: true },
+      include: subscriptionInclude,
     });
     return subscriptions.map(encodeSubscription);
   });
@@ -67,7 +95,7 @@ export const createSubscription = createServerFn({ method: 'POST' })
         createdById: context.userId,
         updatedById: context.userId,
       },
-      include: { category: true },
+      include: subscriptionInclude,
     });
     return encodeSubscription(subscription);
   });
@@ -79,33 +107,95 @@ export const updateSubscription = createServerFn({ method: 'POST' })
       name: 'send',
       cost: 'send',
       firstDate: 'send',
+      priceHistory: { untilDate: 'send', cost: 'send' },
     }),
   ])
   .validator((input: UpdateSubscriptionInput) =>
     updateSubscriptionSchema.parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { id, ...fields } = data;
+    const { id, priceHistory, ...fields } = data;
     await assertOwnedByProject(
       prisma.subscription,
       id,
       context.projectId,
       'Subscription',
     );
-    const subscription = await prisma.subscription.update({
-      where: { id },
-      data: {
-        name: fields.name,
-        cost: new Decimal(fields.cost).abs(),
-        period: fields.period,
-        firstDate: new Date(fields.firstDate),
-        active: fields.active,
-        categoryId: fields.categoryId,
-        subcategoryId: fields.subcategoryId,
-        sourceId: fields.sourceId,
-        updatedById: context.userId,
-      },
-      include: { category: true },
+    const scope = {
+      subscriptionId: id,
+      projectId: context.projectId,
+      userId: context.userId,
+    };
+    const firstDate = dayjs(fields.firstDate);
+    const subscription = await prisma.$transaction(async (tx) => {
+      if (priceHistory) {
+        const parsedHistory = priceHistory.map((price) => ({
+          untilDate: dayjs(price.untilDate),
+          cost: new Decimal(price.cost),
+        }));
+        assertPriceHistoryFitsFirstDate(
+          firstDate,
+          parsedHistory.map((price) => price.untilDate),
+        );
+        await writePriceHistory(tx, scope, parsedHistory);
+      } else {
+        const current = await readSubscription(tx, scope);
+        assertPriceHistoryFitsFirstDate(
+          firstDate,
+          current.priceHistory.map((price) => price.untilDate),
+        );
+      }
+      return tx.subscription.update({
+        where: { id },
+        data: {
+          name: fields.name,
+          cost: new Decimal(fields.cost).abs(),
+          period: fields.period,
+          firstDate: new Date(fields.firstDate),
+          active: fields.active,
+          categoryId: fields.categoryId,
+          subcategoryId: fields.subcategoryId,
+          sourceId: fields.sourceId,
+          updatedById: context.userId,
+        },
+        include: subscriptionInclude,
+      });
+    });
+    return encodeSubscription(subscription);
+  });
+
+export const setSubscriptionPriceFrom = createServerFn({ method: 'POST' })
+  .middleware([
+    authMiddleware,
+    trackInput<SetSubscriptionPriceFromInput>({
+      cost: 'send',
+      from: 'send',
+    }),
+  ])
+  .validator((input: SetSubscriptionPriceFromInput) =>
+    setSubscriptionPriceFromSchema.parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertOwnedByProject(
+      prisma.subscription,
+      data.id,
+      context.projectId,
+      'Subscription',
+    );
+    const subscription = await prisma.$transaction(async (tx) => {
+      await setSubscriptionPriceFromInTransaction(
+        tx,
+        {
+          subscriptionId: data.id,
+          projectId: context.projectId,
+          userId: context.userId,
+        },
+        { from: dayjs(data.from), cost: new Decimal(data.cost) },
+      );
+      return tx.subscription.findUniqueOrThrow({
+        where: { id: data.id },
+        include: subscriptionInclude,
+      });
     });
     return encodeSubscription(subscription);
   });

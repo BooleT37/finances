@@ -1,3 +1,5 @@
+import '~/lib/dayjs';
+
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start';
 
 import { devStaleServerFnGuardMiddleware } from './middlewares/devStaleServerFnGuardMiddleware';

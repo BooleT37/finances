@@ -2,6 +2,17 @@ import { z } from 'zod';
 
 import { datetimeCodec, decimalCodec } from '~/shared/codecs';
 
+// ── HistoricalPrice ───────────────────────────────────────────────────────────
+
+export const historicalPriceSchema = z.object({
+  untilDate: datetimeCodec,
+  cost: decimalCodec,
+});
+export type HistoricalPriceWire = z.input<typeof historicalPriceSchema>;
+export type HistoricalPrice = z.output<typeof historicalPriceSchema>;
+
+// ── Subscription ──────────────────────────────────────────────────────────────
+
 export const subscriptionSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -12,6 +23,7 @@ export const subscriptionSchema = z.object({
   categoryId: z.number(),
   subcategoryId: z.number().nullable(),
   sourceId: z.number().nullable(),
+  priceHistory: z.array(historicalPriceSchema),
 });
 
 export type SubscriptionWire = z.input<typeof subscriptionSchema>;
@@ -32,9 +44,27 @@ export const createSubscriptionSchema = z.object({
 
 export type CreateSubscriptionInput = z.output<typeof createSubscriptionSchema>;
 
+export const historicalPriceInputSchema = z.object({
+  untilDate: z.string(),
+  cost: z.string(),
+});
+
+export type HistoricalPriceInput = z.output<typeof historicalPriceInputSchema>;
+
 export const updateSubscriptionSchema = createSubscriptionSchema.extend({
   id: z.number().int().positive(),
   active: z.boolean(),
+  priceHistory: z.array(historicalPriceInputSchema).optional(),
 });
 
 export type UpdateSubscriptionInput = z.output<typeof updateSubscriptionSchema>;
+
+export const setSubscriptionPriceFromSchema = z.object({
+  id: z.number().int().positive(),
+  cost: z.string(),
+  from: z.string(),
+});
+
+export type SetSubscriptionPriceFromInput = z.output<
+  typeof setSubscriptionPriceFromSchema
+>;
