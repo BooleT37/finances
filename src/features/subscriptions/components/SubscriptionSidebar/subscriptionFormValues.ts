@@ -2,6 +2,8 @@ import type { UseFormReturnType } from '@mantine/form';
 
 import type { CategorySubcategoryId } from '~/features/categories/categorySubcategoryId';
 
+import type { HistoricalPriceInput } from '../../schema';
+
 export interface SubscriptionFormValues {
   name: string;
   cost: string;
@@ -9,6 +11,7 @@ export interface SubscriptionFormValues {
   categoryId: CategorySubcategoryId | null;
   firstDate: string | null;
   sourceId: string | null;
+  priceHistory: HistoricalPriceInput[];
 }
 
 export interface ValidatedSubscriptionFormValues extends SubscriptionFormValues {

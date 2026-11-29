@@ -1,8 +1,10 @@
 import { Button, Checkbox, Group, NumberInput, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { modals } from '@mantine/modals';
+import { useMolecule } from 'bunshi/react';
 import dayjs from 'dayjs';
 import Decimal from 'decimal.js';
+import { useSetAtom } from 'jotai';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,7 +16,12 @@ import {
   useSetSubscriptionPriceFrom,
   useUpdateSubscription,
 } from '../../queries';
-import type { Subscription } from '../../schema';
+import {
+  type Subscription,
+  subscriptionSchema,
+  type SubscriptionWire,
+} from '../../schema';
+import { SubscriptionSidebarMolecule } from '../SubscriptionSidebar/subscriptionSidebarMolecule';
 
 interface ChangePriceFormValues {
   cost: string;
@@ -30,6 +37,10 @@ function ChangeSubscriptionPriceModal({ subscription }: Props) {
   const { t } = useTranslation('subscriptions');
   const setPriceFrom = useSetSubscriptionPriceFrom();
   const updateSubscription = useUpdateSubscription();
+  const { syncPriceHistoryToFormAtom } = useMolecule(
+    SubscriptionSidebarMolecule,
+  );
+  const syncPriceHistoryToForm = useSetAtom(syncPriceHistoryToFormAtom);
 
   const lastChange =
     subscription.priceHistory.at(-1)?.untilDate ?? subscription.firstDate;
@@ -61,7 +72,10 @@ function ChangeSubscriptionPriceModal({ subscription }: Props) {
     new Decimal(form.values.cost).eq(subscription.cost.abs());
 
   const handleSubmit = form.onSubmit((values) => {
-    const onSuccess = () => modals.closeAll();
+    const onSuccess = (saved: SubscriptionWire) => {
+      syncPriceHistoryToForm(subscriptionSchema.decode(saved));
+      modals.closeAll();
+    };
     if (values.keepOldPrice) {
       setPriceFrom.mutate(
         { id: subscription.id, cost: values.cost, from: values.from },

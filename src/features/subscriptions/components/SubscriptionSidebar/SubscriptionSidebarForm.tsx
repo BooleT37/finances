@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form';
 import { useDebouncedCallback } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { useMolecule } from 'bunshi/react';
+import dayjs from 'dayjs';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +17,7 @@ import { useCategoryTreeData } from '~/features/categories/facets/categoryTreeDa
 import { useOrderedSources } from '~/features/sources/facets/orderedSources';
 import { DatePickerWithTodayInput } from '~/shared/components/DatePickerWithTodayInput';
 import { TreeSelect } from '~/shared/components/TreeSelect';
-import { ISO_DATE_FORMAT } from '~/shared/constants';
+import { DATE_FORMAT, ISO_DATE_FORMAT } from '~/shared/constants';
 import { TableFlash, useFlashTrigger } from '~/shared/hooks/useTableFlash';
 
 import {
@@ -30,6 +31,8 @@ import type {
   SubscriptionFormValues,
   ValidatedSubscriptionFormValues,
 } from './subscriptionFormValues';
+import { SubscriptionPriceHistory } from './SubscriptionPriceHistory';
+import { toPriceHistoryInput } from './SubscriptionPriceHistory.utils';
 import { SubscriptionPriceInput } from './SubscriptionPriceInput';
 import { SubscriptionSidebarMolecule } from './subscriptionSidebarMolecule';
 
@@ -44,6 +47,7 @@ function subscriptionToFormValues(s: Subscription): SubscriptionFormValues {
     }),
     firstDate: s.firstDate.format(ISO_DATE_FORMAT),
     sourceId: s.sourceId !== null ? String(s.sourceId) : null,
+    priceHistory: toPriceHistoryInput(s),
   };
 }
 
@@ -91,6 +95,7 @@ export function SubscriptionSidebarForm() {
       categoryId: null,
       firstDate: null,
       sourceId: null,
+      priceHistory: [],
     };
   }, [currentSubscription]);
 
@@ -123,6 +128,9 @@ export function SubscriptionSidebarForm() {
         subcategoryId,
         sourceId: values.sourceId !== null ? Number(values.sourceId) : null,
         active: currentSubscription.active,
+        priceHistory: f.isDirty('priceHistory')
+          ? values.priceHistory
+          : undefined,
       });
       f.resetDirty();
     },
@@ -144,6 +152,25 @@ export function SubscriptionSidebarForm() {
         value === null ? t('form.errors.categoryRequired') : null,
       firstDate: (value) =>
         value === null ? t('form.errors.firstDateRequired') : null,
+      priceHistory: {
+        untilDate: (value, values, path) => {
+          const index = Number(path.split('.')[1]);
+          const previous =
+            index === 0
+              ? values.firstDate
+              : values.priceHistory[index - 1].untilDate;
+          if (previous !== null && !dayjs(value).isAfter(previous, 'day')) {
+            return t('form.errors.priceFromAfter', {
+              date: dayjs(previous).format(DATE_FORMAT),
+            });
+          }
+          return null;
+        },
+        cost: (value) =>
+          value.trim().length === 0 || isNaN(Number(value))
+            ? t('form.errors.priceRequired')
+            : null,
+      },
     },
   });
 
@@ -216,6 +243,7 @@ export function SubscriptionSidebarForm() {
             />
           )
         )}
+        {!isNew && <SubscriptionPriceHistory form={form} />}
 
         <Input.Wrapper
           label={t('form.category')}
@@ -235,6 +263,12 @@ export function SubscriptionSidebarForm() {
           required
           valueFormat="DD.MM.YYYY"
           {...form.getInputProps('firstDate')}
+          onChange={(value) => {
+            form.setFieldValue('firstDate', value);
+            if (form.values.priceHistory.length > 0) {
+              form.validate();
+            }
+          }}
           error={form.errors.firstDate}
         />
 

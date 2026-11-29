@@ -43,7 +43,8 @@
       "nameRequired": "Name is required",
       "priceRequired": "Price is required",
       "categoryRequired": "Category is required",
-      "firstDateRequired": "First date is required"
+      "firstDateRequired": "First date is required",
+      "priceFromAfter": "The date must be after {{date}}"
     },
     "add": "Add",
     "cancel": "Cancel",
@@ -65,5 +66,13 @@
     "fromAfter": "The date must be after {{date}}",
     "save": "Save",
     "cancel": "Cancel"
+  },
+  "priceHistory": {
+    "title": "Price history",
+    "fromLabel": "Price applies from",
+    "priceLabel": "Price",
+    "delete": "Delete price",
+    "sinceLabel": "since",
+    "currentSinceLabel": "Current price since"
   }
 }

@@ -43,7 +43,8 @@
       "nameRequired": "Название обязательно",
       "priceRequired": "Цена обязательна",
       "categoryRequired": "Категория обязательна",
-      "firstDateRequired": "Дата начала обязательна"
+      "firstDateRequired": "Дата начала обязательна",
+      "priceFromAfter": "Дата должна быть позже {{date}}"
     },
     "add": "Добавить",
     "cancel": "Отмена",
@@ -65,5 +66,13 @@
     "fromAfter": "Дата должна быть позже {{date}}",
     "save": "Сохранить",
     "cancel": "Отмена"
+  },
+  "priceHistory": {
+    "title": "История цен",
+    "fromLabel": "Цена действует с",
+    "priceLabel": "Цена",
+    "delete": "Удалить цену",
+    "sinceLabel": "с",
+    "currentSinceLabel": "Текущая цена с"
   }
 }

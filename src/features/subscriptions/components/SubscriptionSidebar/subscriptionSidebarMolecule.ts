@@ -10,7 +10,9 @@ import {
   withDirtyCheckAtom,
 } from '~/stores/sidebar/sidebarStore';
 
+import type { Subscription } from '../../schema';
 import type { SubscriptionFormType } from './subscriptionFormValues';
+import { toPriceHistoryInput } from './SubscriptionPriceHistory.utils';
 
 export const SubscriptionSidebarMolecule = molecule(() => {
   const editingIdAtom = atom<number | null | undefined>(undefined);
@@ -65,6 +67,21 @@ export const SubscriptionSidebarMolecule = molecule(() => {
 
   const isNewSubscriptionAtom = atom((get) => get(editingIdAtom) === null);
 
+  const syncPriceHistoryToFormAtom = atom(
+    null,
+    (get, _set, subscription: Subscription) => {
+      const form = get(_formAtom);
+      if (!form || get(editingIdAtom) !== subscription.id) {
+        return;
+      }
+      const priceHistory = toPriceHistoryInput(subscription);
+      form.setInitialValues({ ...form.getInitialValues(), priceHistory });
+      // setFieldValue would pin the field as "not dirty", hiding later row edits
+      // from the autosave; setValues leaves dirtiness to the snapshot comparison.
+      form.setValues({ priceHistory });
+    },
+  );
+
   return {
     editingIdAtom,
     isOpenAtom,
@@ -72,6 +89,7 @@ export const SubscriptionSidebarMolecule = molecule(() => {
     openAtom,
     closeAtom,
     isNewSubscriptionAtom,
+    syncPriceHistoryToFormAtom,
     navTargetsAtom,
     scrollRequestAtom,
     navigateToSubscriptionAtom,
