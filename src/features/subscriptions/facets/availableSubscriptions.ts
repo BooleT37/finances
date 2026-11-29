@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import dayjs, { type Dayjs } from 'dayjs';
+import type Decimal from 'decimal.js';
 import { useAtomValue } from 'jotai';
 
 import { getTransactionsQueryOptions } from '~/features/transactions/queries';
@@ -10,11 +11,13 @@ import {
 } from '~/stores/month';
 
 import type { Subscription } from '../schema';
+import { getSubscriptionCostAt } from '../utils/priceHistory';
 import { useSortedSubscriptions } from './sortedSubscriptions';
 
 export interface AvailableSubscription {
   subscription: Subscription;
   firstDate: Dayjs;
+  cost: Decimal;
   /**
    * The transaction ID that paid this subscription in the selected period,
    * or null if unpaid.
@@ -81,6 +84,7 @@ export function useAvailableSubscriptions(
       return {
         subscription,
         firstDate: date,
+        cost: getSubscriptionCostAt(subscription, date),
         transactionId: paidSubscriptionMap.get(subscription.id) ?? null,
       };
     })

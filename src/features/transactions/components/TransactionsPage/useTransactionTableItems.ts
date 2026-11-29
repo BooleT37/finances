@@ -164,7 +164,7 @@ function mapTransaction(
 }
 
 function mapSubscription(
-  { subscription: s, firstDate }: AvailableSubscription,
+  { subscription: s, firstDate, cost }: AvailableSubscription,
   categoryMap: CategoryMap,
   sourceMap: SourceMap,
 ): TransactionTableItem {
@@ -181,7 +181,7 @@ function mapSubscription(
     name: s.name,
     rawName: s.name,
     cost: {
-      cost: s.cost,
+      cost,
       isSubscription: true,
       isUpcomingSubscription: true,
       isIncome: category.isIncome,
@@ -325,9 +325,7 @@ export function useTransactionTableItems({
   const subscriptionRows = showUpcoming
     ? availableSubscriptions
         .filter((a) => a.transactionId === null)
-        .filter((a) =>
-          matchesNameOrCost(a.subscription.name, a.subscription.cost, search),
-        )
+        .filter((a) => matchesNameOrCost(a.subscription.name, a.cost, search))
         .map((a) => mapSubscription(a, categoryMap, sourceMap))
     : [];
 

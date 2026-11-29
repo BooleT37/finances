@@ -47,7 +47,7 @@ export function GrandTotalSubscriptionBadge({
     }
   }
 
-  const grandTotal = decimalSum(...allDue.map((s) => s.subscription.cost));
+  const grandTotal = decimalSum(...allDue.map((s) => s.cost));
   const fromSubscriptions = t('subscriptions.fromSubscriptions', {
     cost: costToString(grandTotal),
   });
@@ -110,13 +110,11 @@ export function GrandTotalSubscriptionBadge({
               sourceId !== null && sourceMap
                 ? (sourceMap[sourceId]?.name ?? noSource)
                 : noSource;
-            const groupTotal = decimalSum(
-              ...subs.map((s) => s.subscription.cost),
-            );
+            const groupTotal = decimalSum(...subs.map((s) => s.cost));
             const groupRemaining = decimalSum(
               ...subs
                 .filter((s) => s.transactionId === null)
-                .map((s) => s.subscription.cost),
+                .map((s) => s.cost),
             );
             return (
               <Stack key={String(sourceId)} gap={2}>
@@ -138,7 +136,7 @@ export function GrandTotalSubscriptionBadge({
                       name: `${s.subscription.name}${
                         s.transactionId !== null ? ` (${paid})` : ''
                       }`,
-                      cost: s.subscription.cost,
+                      cost: s.cost,
                       extra: s.firstDate.format(DATE_FORMAT),
                       secondary: s.transactionId !== null,
                     }))}

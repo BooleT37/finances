@@ -45,7 +45,7 @@ export function UpcomingSubscriptionsBadge({
             items={unfilledSubscriptions.map((a) => ({
               key: String(a.subscription.id),
               name: a.subscription.name,
-              cost: a.subscription.cost.abs(),
+              cost: a.cost.abs(),
               extra: a.firstDate.format(DATE_FORMAT),
             }))}
           />

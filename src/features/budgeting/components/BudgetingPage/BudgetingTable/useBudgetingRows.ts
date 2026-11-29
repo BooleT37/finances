@@ -48,7 +48,7 @@ function useBuildCategoryRows(month: number, year: number) {
     (subs: AvailableSubscription[]): DueSubscription[] =>
       subs.map((s) => ({
         subscriptionId: s.subscription.id,
-        cost: s.subscription.cost.abs(),
+        cost: s.cost.abs(),
         comment: t('breakdown.subscriptionComment', {
           name: s.subscription.name,
         }),

@@ -42,7 +42,7 @@ export function SubscriptionBadge({ row, month, year }: Props) {
     return null;
   }
 
-  const total = decimalSum(...subs.map((s) => s.subscription.cost.abs()));
+  const total = decimalSum(...subs.map((s) => s.cost.abs()));
   const allApplied = isFillFullyApplied(plans);
   const paid = t('subscriptions.paid');
   const fromSubscriptions = t('subscriptions.fromSubscriptions', {
@@ -168,7 +168,7 @@ export function SubscriptionBadge({ row, month, year }: Props) {
                 items={subs.map((s) => ({
                   key: String(s.subscription.id),
                   name: subscriptionName(s),
-                  cost: s.subscription.cost.abs(),
+                  cost: s.cost.abs(),
                   extra: s.firstDate.format(DATE_FORMAT),
                   secondary: s.transactionId !== null,
                 }))}
