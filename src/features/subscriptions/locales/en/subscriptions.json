@@ -56,5 +56,14 @@
     "source": "Source",
     "monthlyTotal": "/ month",
     "total": "Total"
+  },
+  "changePrice": {
+    "title": "Change subscription price",
+    "newPrice": "New price",
+    "keepOldPrice": "Save the old price in history",
+    "from": "New price applies from",
+    "fromAfter": "The date must be after {{date}}",
+    "save": "Save",
+    "cancel": "Cancel"
   }
 }

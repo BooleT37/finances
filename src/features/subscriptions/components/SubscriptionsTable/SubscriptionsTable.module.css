@@ -4,3 +4,13 @@
 .editableNameCell:hover {
   outline: 1px solid var(--mantine-color-gray-7);
 }
+
+/* The price cell isn't editable inline (it opens a dialog), so MRT gives it
+   neither the editable-cell outline nor the pointer cursor. */
+.dialogEditableCell {
+  cursor: pointer;
+}
+
+.dialogEditableCell:hover {
+  outline: 1px solid var(--mantine-color-gray-7);
+}

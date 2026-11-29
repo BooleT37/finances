@@ -12,7 +12,7 @@ type FieldValue<T> = {
   [K in keyof T]: { field: K; value: T[K] };
 }[keyof T];
 
-type EditableSubscriptionField = 'name' | 'cost' | 'firstDate' | 'sourceId';
+type EditableSubscriptionField = 'name' | 'firstDate' | 'sourceId';
 
 export const SubscriptionInlineEditMolecule = molecule((mol) => {
   const { editingIdAtom, formRefAtom } = mol(SubscriptionSidebarMolecule);
@@ -35,9 +35,6 @@ export const SubscriptionInlineEditMolecule = molecule((mol) => {
       switch (patch.field) {
         case 'name':
           form.setFieldValue('name', patch.value);
-          break;
-        case 'cost':
-          form.setFieldValue('cost', patch.value.toString());
           break;
         case 'firstDate':
           form.setFieldValue('firstDate', patch.value.format(ISO_DATE_FORMAT));

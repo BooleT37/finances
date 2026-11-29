@@ -1,12 +1,4 @@
-import {
-  Alert,
-  Button,
-  Input,
-  NumberInput,
-  Select,
-  Stack,
-  TextInput,
-} from '@mantine/core';
+import { Alert, Button, Input, Select, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useDebouncedCallback } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
@@ -33,10 +25,12 @@ import {
   useUpdateSubscription,
 } from '../../queries';
 import type { Subscription } from '../../schema';
+import { useOpenChangeSubscriptionPriceModal } from '../ChangeSubscriptionPriceModal/ChangeSubscriptionPriceModal';
 import type {
   SubscriptionFormValues,
   ValidatedSubscriptionFormValues,
 } from './subscriptionFormValues';
+import { SubscriptionPriceInput } from './SubscriptionPriceInput';
 import { SubscriptionSidebarMolecule } from './subscriptionSidebarMolecule';
 
 function subscriptionToFormValues(s: Subscription): SubscriptionFormValues {
@@ -82,18 +76,9 @@ export function SubscriptionSidebarForm() {
     [orderedSources],
   );
 
-  const periodOptions = useMemo(
-    () => [
-      { value: '1', label: t('form.periodMonth') },
-      { value: '3', label: t('form.periodQuarter') },
-      { value: '6', label: t('form.periodSixMonths') },
-      { value: '12', label: t('form.periodYear') },
-    ],
-    [t],
-  );
-
   const updateSubscription = useUpdateSubscription();
   const createSubscription = useCreateSubscription();
+  const openChangePriceModal = useOpenChangeSubscriptionPriceModal();
 
   const initialValues = useMemo((): SubscriptionFormValues => {
     if (currentSubscription) {
@@ -110,11 +95,11 @@ export function SubscriptionSidebarForm() {
   }, [currentSubscription]);
 
   const debouncedSave = useDebouncedCallback(
-    async (values: SubscriptionFormValues, active: boolean | undefined) => {
+    async (values: SubscriptionFormValues) => {
       const f = store.get(formRefAtom);
       if (
         editingId == null ||
-        active == null ||
+        currentSubscription === null ||
         !f?.isValid() ||
         !f?.isDirty()
       ) {
@@ -131,13 +116,13 @@ export function SubscriptionSidebarForm() {
       await updateSubscription.mutateAsync({
         id: editingId,
         name: values.name,
-        cost: values.cost,
+        cost: currentSubscription.cost.abs().toString(),
         period: Number(values.period),
         firstDate: values.firstDate,
         categoryId,
         subcategoryId,
         sourceId: values.sourceId !== null ? Number(values.sourceId) : null,
-        active,
+        active: currentSubscription.active,
       });
       f.resetDirty();
     },
@@ -147,8 +132,7 @@ export function SubscriptionSidebarForm() {
   const form = useForm<SubscriptionFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    onValuesChange: (values) =>
-      debouncedSave(values, currentSubscription?.active),
+    onValuesChange: (values) => debouncedSave(values),
     validate: {
       name: (value) =>
         value.trim().length === 0 ? t('form.errors.nameRequired') : null,
@@ -209,35 +193,29 @@ export function SubscriptionSidebarForm() {
           {...form.getInputProps('name')}
         />
 
-        <NumberInput
-          label={t('form.price')}
-          required
-          decimalScale={2}
-          min={0}
-          value={costValue}
-          onChange={(val) =>
-            form.setFieldValue('cost', val === '' ? '' : String(val))
-          }
-          error={form.errors.cost}
-          rightSectionWidth={200}
-          rightSection={
-            <Select
-              value={form.values.period}
-              onChange={(val) =>
-                form.setFieldValue(
-                  'period',
-                  (val ?? '1') as SubscriptionFormValues['period'],
-                )
-              }
-              data={periodOptions}
-              size="xs"
-              variant="unstyled"
-              allowDeselect={false}
-              styles={{ input: { textAlign: 'right', paddingRight: 28 } }}
+        {isNew ? (
+          <SubscriptionPriceInput
+            min={0}
+            value={costValue}
+            onChange={(val) =>
+              form.setFieldValue('cost', val === '' ? '' : String(val))
+            }
+            error={form.errors.cost}
+            period={form.values.period}
+            onPeriodChange={(period) => form.setFieldValue('period', period)}
+          />
+        ) : (
+          currentSubscription && (
+            <SubscriptionPriceInput
+              readOnly
+              value={currentSubscription.cost.abs().toNumber()}
+              onClick={() => openChangePriceModal(currentSubscription)}
+              styles={{ input: { cursor: 'pointer' } }}
+              period={form.values.period}
+              onPeriodChange={(period) => form.setFieldValue('period', period)}
             />
-          }
-          rightSectionPointerEvents="all"
-        />
+          )
+        )}
 
         <Input.Wrapper
           label={t('form.category')}

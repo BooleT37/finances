@@ -9,8 +9,9 @@ import { DATE_FORMAT } from '~/shared/constants';
 import { costToString } from '~/shared/utils/costToString';
 
 import type { Subscription } from '../../../schema';
+import { useOpenChangeSubscriptionPriceModal } from '../../ChangeSubscriptionPriceModal/ChangeSubscriptionPriceModal';
+import classes from '../SubscriptionsTable.module.css';
 import { SubscriptionDateCellEdit } from './SubscriptionDateCellEdit';
-import { SubscriptionPriceCellEdit } from './SubscriptionPriceCellEdit';
 import { SubscriptionSourceCellEdit } from './SubscriptionSourceCellEdit';
 
 export function useSubscriptionTableColumns(
@@ -18,6 +19,7 @@ export function useSubscriptionTableColumns(
 ): MRT_ColumnDef<Subscription>[] {
   const { t } = useTranslation('subscriptions');
   const { data: sourceMap = {} } = useQuery(getSourceMapQueryOptions());
+  const openChangePriceModal = useOpenChangeSubscriptionPriceModal();
 
   return useMemo<MRT_ColumnDef<Subscription>[]>(() => {
     const getPeriodLabel = (period: number) => {
@@ -49,11 +51,14 @@ export function useSubscriptionTableColumns(
         },
         header: t('columns.price'),
         aggregationFn: 'sum',
-        enableEditing: (row) => !row.getIsGrouped(),
-        mantineTableBodyCellProps: ({ row, cell, table }) => ({
+        enableEditing: false,
+        mantineTableBodyCellProps: ({ row }) => ({
+          className: row.getIsGrouped()
+            ? undefined
+            : classes.dialogEditableCell,
           onClick: () => {
             if (!row.getIsGrouped()) {
-              table.setEditingCell(cell);
+              openChangePriceModal(row.original);
             }
           },
         }),
@@ -67,9 +72,6 @@ export function useSubscriptionTableColumns(
           }
           return `${costToString(grandTotal)} ${t('columns.monthlyTotal')}`;
         },
-        Edit: ({ row, table }) => (
-          <SubscriptionPriceCellEdit row={row.original} table={table} />
-        ),
       },
       {
         accessorKey: 'firstDate',
@@ -121,5 +123,5 @@ export function useSubscriptionTableColumns(
         ),
       },
     ];
-  }, [t, sourceMap, grandTotal]);
+  }, [t, sourceMap, grandTotal, openChangePriceModal]);
 }
