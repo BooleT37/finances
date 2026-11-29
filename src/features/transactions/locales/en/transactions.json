@@ -126,5 +126,13 @@
     "confirmNote": "The old price will be kept in the price history.",
     "confirm": "Update",
     "cancel": "Cancel"
+  },
+  "subscriptionPriceMismatch": {
+    "title": "Update the subscription price?",
+    "message": "The new amount differs from the price of «{{name}}» on {{date}}: <price></price>",
+    "note": "If you update the subscription, its old price is kept in the price history.",
+    "update": "Update subscription",
+    "keep": "Don't update subscription",
+    "cancel": "Cancel"
   }
 }

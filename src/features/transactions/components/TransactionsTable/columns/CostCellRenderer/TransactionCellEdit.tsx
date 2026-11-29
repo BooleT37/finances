@@ -1,14 +1,20 @@
+import { useQuery } from '@tanstack/react-query';
 import { useMolecule } from 'bunshi/react';
 import Decimal from 'decimal.js';
-import { useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type { MRT_TableInstance } from 'mantine-react-table-open';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getSubscriptionMapQueryOptions } from '~/features/subscriptions/facets/subscriptionMap';
 import { EditableCellInput } from '~/shared/components/EditableCellInput';
 import { adaptCost } from '~/shared/utils/adaptCost';
+import { getOrThrow } from '~/shared/utils/getOrThrow';
 import { costRegex } from '~/shared/utils/table/validation';
 
+import { getMismatchedSubscriptionCost } from '../../../../utils/getMismatchedSubscriptionCost';
+import { useOpenSubscriptionPriceMismatchModal } from '../../../SubscriptionPriceMismatchModal/SubscriptionPriceMismatchModal';
+import { TransactionSidebarMolecule } from '../../../TransactionSidebar/transactionSidebarMolecule';
 import { TransactionInlineEditMolecule } from '../../transactionInlineEditMolecule';
 import type {
   CostColValue,
@@ -33,6 +39,10 @@ export function TransactionCellEdit({
   const updateInlineTransactionField = useSetAtom(
     updateInlineTransactionFieldAtom,
   );
+  const { transactionsMapAtom } = useMolecule(TransactionSidebarMolecule);
+  const { data: transactionsMap } = useAtomValue(transactionsMapAtom);
+  const { data: subscriptionMap } = useQuery(getSubscriptionMapQueryOptions());
+  const openPriceMismatchModal = useOpenSubscriptionPriceMismatchModal();
 
   const handleSave = useCallback(
     (value: string) => {
@@ -49,13 +59,48 @@ export function TransactionCellEdit({
           ? enteredSigned.plus(col.costWithComponents.minus(col.cost))
           : enteredSigned;
 
+      const saveTransaction = () =>
+        updateInlineTransactionField(row.id, { field: 'cost', value: newCost });
+
+      const transaction = transactionsMap?.[row.id];
+      if (
+        transaction &&
+        transaction.subscriptionId !== null &&
+        subscriptionMap
+      ) {
+        const subscription = getOrThrow(
+          subscriptionMap,
+          transaction.subscriptionId,
+          'Subscription',
+        );
+        const subscriptionCost = getMismatchedSubscriptionCost(
+          subscription,
+          transaction.date,
+          newCost,
+        );
+        if (subscriptionCost !== null) {
+          openPriceMismatchModal({
+            subscription,
+            date: transaction.date,
+            subscriptionCost,
+            newCost,
+            saveTransaction,
+          });
+          return Promise.resolve(undefined);
+        }
+      }
+
       // The global error notification middleware already surfaces failures.
-      return updateInlineTransactionField(row.id, {
-        field: 'cost',
-        value: newCost,
-      }).catch(() => {});
+      return saveTransaction().catch(() => {});
     },
-    [col, row.id, updateInlineTransactionField],
+    [
+      col,
+      row.id,
+      updateInlineTransactionField,
+      transactionsMap,
+      subscriptionMap,
+      openPriceMismatchModal,
+    ],
   );
 
   if (!col) {

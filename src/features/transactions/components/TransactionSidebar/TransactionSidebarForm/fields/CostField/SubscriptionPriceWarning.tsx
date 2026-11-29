@@ -6,10 +6,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getSubscriptionMapQueryOptions } from '~/features/subscriptions/facets/subscriptionMap';
-import { getSubscriptionCostAt } from '~/features/subscriptions/utils/priceHistory';
 import { costToString } from '~/shared/utils/costToString';
 import { getOrThrow } from '~/shared/utils/getOrThrow';
 
+import { getMismatchedSubscriptionCost } from '../../../../../utils/getMismatchedSubscriptionCost';
 import { useOpenUpdateSubscriptionPriceModal } from '../../../../UpdateSubscriptionPriceModal/UpdateSubscriptionPriceModal';
 import type { TransactionFormType } from '../../transactionFormValues';
 
@@ -47,12 +47,13 @@ export function SubscriptionPriceWarning({ form }: Props) {
     'Subscription',
   );
   const transactionDate = dayjs(date);
-  if (transactionDate.isBefore(subscription.firstDate, 'day')) {
-    return null;
-  }
-  const subscriptionCost = getSubscriptionCostAt(subscription, transactionDate);
   const newCost = new Decimal(cost);
-  if (newCost.abs().eq(subscriptionCost.abs())) {
+  const subscriptionCost = getMismatchedSubscriptionCost(
+    subscription,
+    transactionDate,
+    newCost,
+  );
+  if (subscriptionCost === null) {
     return null;
   }
 
