@@ -29,6 +29,7 @@ export default defineConfig(
     rules: {
       curly: ['error', 'all'],
       'object-shorthand': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'warn',
     },
   },
   {
