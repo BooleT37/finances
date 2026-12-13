@@ -118,6 +118,10 @@ These results hold for the exact Jev version (`JEV_MODEL`) and the exact wording
 
 ---
 
+## Subscription Prices
+
+When any of the imported subscription transaction prices differ from the subscription price, we offer to update the respected subscription prices too (see subscription history in [Subscriptions](../subscriptions/SUBSCRIPTIONS.md))
+
 ## Temporary Notes
 
 - Category suggestions use only the description, amount and date of an imported transaction. The bank's transaction type ("Card transaction", "Outgoing transfer", etc.) is left out for now, since its effect couldn't be measured on past imports

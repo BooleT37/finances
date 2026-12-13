@@ -27,6 +27,8 @@ Each transaction has an optional **source**, used to help locate it in third-par
 
 A transaction may be linked to a **subscription**, indicating that the subscription was paid this month.
 
+When the amount of such a transaction differs from the subscription's price on the transaction's date, the user is offered to update the subscription's price from that date, see [Subscriptions](../subscriptions/SUBSCRIPTIONS.md).
+
 ## Saving Spending
 
 A transaction may be linked to a **saving spending category** via `savingSpendingCategoryId`. This means the money were spent from savings and should not be counted toward any expense aggregations. However, we use this expense data to calculate the actual spending of a saving event, see [Saving Spendings](../savingSpendings/SAVING_SPENDINGS.md).
