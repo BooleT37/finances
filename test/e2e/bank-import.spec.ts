@@ -404,4 +404,99 @@ test.describe('Bank import', () => {
       ),
     ).toBeVisible();
   });
+
+  test('offers to update subscription prices that differ from the imported amounts', async ({
+    page,
+  }) => {
+    await connectSource(await vividSourceId());
+    await setEnableBankingStub({
+      accounts: [STUB_ACCOUNT],
+      transactions: [
+        bankTransaction({
+          entry_reference: 'i_netflix',
+          transaction_amount: { currency: 'EUR', amount: '16.99' },
+          booking_date: '2024-04-03',
+          creditor: { name: 'Netflix' },
+        }),
+        bankTransaction({
+          entry_reference: 'i_taxi',
+          transaction_amount: { currency: 'EUR', amount: '320.00' },
+          booking_date: '2024-04-04',
+          creditor: { name: 'Yandex Go' },
+        }),
+      ],
+    });
+
+    const dialog = await openImport(page, 'Vivid');
+    await bankImportButton(dialog).click();
+    for (const [description, subscription] of [
+      ['Netflix', 'Netflix'],
+      ['Yandex Go', 'Яндекс Такси'],
+    ]) {
+      const treeSelect = importedRow(dialog, description).locator(
+        '.treeSelect',
+      );
+      await treeSelect.click();
+      await treeSelect
+        .locator('.rc-tree-select-selection-search-input')
+        .fill(subscription);
+      await page
+        .locator('.treeSelectDropdown')
+        .getByText(subscription, { exact: true })
+        .first()
+        .click();
+    }
+
+    const importButton = dialog.getByRole('button', {
+      name: 'Импортировать',
+      exact: true,
+    });
+    await importButton.click();
+
+    const prices = page.getByRole('dialog', {
+      name: 'Обновить стоимость подписок?',
+    });
+    const netflixUpdate = prices.getByRole('checkbox', {
+      name: /«Netflix», 03\.04\.2024:\s*€15\.99\s*€16\.99/,
+    });
+    const taxiUpdate = prices.getByRole('checkbox', {
+      name: /«Яндекс Такси», 04\.04\.2024:\s*€299\.00\s*€320\.00/,
+    });
+    await expect(netflixUpdate).toBeChecked();
+    await expect(taxiUpdate).toBeChecked();
+
+    await prices.getByRole('button', { name: 'Отмена' }).click();
+    await expect(prices).toHaveCount(0);
+    expect(
+      await testPrisma.expense.count({ where: { importHash: { not: null } } }),
+    ).toBe(0);
+
+    await importButton.click();
+    await netflixUpdate.uncheck();
+    await taxiUpdate.uncheck();
+    await expect(
+      prices.getByRole('button', { name: 'Обновить выбранные' }),
+    ).toBeDisabled();
+    await netflixUpdate.check();
+    await prices.getByRole('button', { name: 'Обновить выбранные' }).click();
+
+    await expect(page.getByText('Добавлено 2 транзакции')).toBeVisible();
+    const netflix = await testPrisma.subscription.findFirstOrThrow({
+      where: { name: 'Netflix' },
+      include: { priceHistory: true },
+    });
+    expect(netflix.cost.toString()).toBe('16.99');
+    expect(
+      netflix.priceHistory.map((price) => [
+        price.untilDate.toISOString().slice(0, 10),
+        price.cost.toString(),
+      ]),
+    ).toEqual([['2024-04-03', '15.99']]);
+    const taxi = await testPrisma.subscription.findFirstOrThrow({
+      where: { name: 'Яндекс Такси' },
+      include: { priceHistory: true },
+    });
+    expect(taxi.cost.toString()).toBe('299');
+    expect(taxi.priceHistory).toHaveLength(0);
+  });
 });
