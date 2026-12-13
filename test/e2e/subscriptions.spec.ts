@@ -50,15 +50,28 @@ test.describe('Subscriptions inline editing', () => {
     ).toHaveValue('Netflix 2');
 
     // --- Price ---
+    // The price cell opens the change-price dialog instead of an inline input.
+    // By default the old price goes to the history from today (15.04.2024).
     await row.getByText('€15.99 / мес.').click();
-    await table.getByRole('textbox', { name: 'Цена', exact: true }).fill('20');
-    await page.keyboard.press('Enter');
+    const priceDialog = page.getByRole('dialog', {
+      name: 'Изменить цену подписки',
+    });
+    await priceDialog.getByRole('textbox', { name: 'Новая цена' }).fill('20');
+    await priceDialog.getByRole('button', { name: 'Сохранить' }).click();
+    await expect(priceDialog).toHaveCount(0);
     await expect(row.getByText('€20.00 / мес.')).toBeVisible();
-    // Netflix belongs to an expense category, so the sidebar's raw `cost`
-    // field is signed negative even though the table always shows the abs value.
     await expect(
       form.getByRole('textbox', { name: 'Цена', exact: true }),
-    ).toHaveValue('-20');
+    ).toHaveValue('20');
+    const netflixPrices = await testPrisma.subscriptionHistoricalPrice.findMany(
+      { where: { subscriptionId: seedData.subscriptionIds.нетфликс } },
+    );
+    expect(
+      netflixPrices.map((price) => [
+        price.untilDate.toISOString().slice(0, 10),
+        price.cost.toString(),
+      ]),
+    ).toEqual([['2024-04-15', '15.99']]);
 
     // --- Date ---
     const firstDate = dayjs('2024-01-01');
@@ -113,22 +126,64 @@ test.describe('Subscriptions inline editing', () => {
     expect(kept?.updatedById).toBe(seedData.userId);
   });
 
-  test('inline editing an invalid price value is not saved', async ({
+  test('the change-price dialog overwrites the price or keeps the old one in the history', async ({
     page,
+    seedData,
   }) => {
     await page.goto('/settings/subscriptions');
 
     const row = page.locator('tr', { hasText: 'Netflix' });
-    const table = page.locator('table');
+    const dialog = page.getByRole('dialog', { name: 'Изменить цену подписки' });
+    const price = dialog.getByRole('textbox', { name: 'Новая цена' });
+    const keepOldPrice = dialog.getByRole('checkbox', {
+      name: 'Сохранить старую цену в истории',
+    });
+    const from = dialog.getByRole('button', { name: 'Новая цена действует с' });
+    const save = dialog.getByRole('button', { name: 'Сохранить' });
+    const history = () =>
+      testPrisma.subscriptionHistoricalPrice
+        .findMany({
+          where: { subscriptionId: seedData.subscriptionIds.нетфликс },
+          orderBy: { untilDate: 'asc' },
+        })
+        .then((prices) =>
+          prices.map((p) => [
+            p.untilDate.toISOString().slice(0, 10),
+            p.cost.toString(),
+          ]),
+        );
 
+    // An unchanged price can't be saved.
     await row.getByText('€15.99 / мес.').click();
-    const input = table.getByRole('textbox', { name: 'Цена', exact: true });
-    await input.fill('not-a-number');
-    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(save).toBeDisabled();
 
-    // Escape discards the invalid draft instead of saving it.
-    await page.keyboard.press('Escape');
-    await expect(row.getByText('€15.99 / мес.')).toBeVisible();
+    // Without the checkbox the price is overwritten and no history is kept.
+    await price.fill('17');
+    await keepOldPrice.uncheck();
+    await expect(from).toHaveCount(0);
+    await save.click();
+    await expect(row.getByText('€17.00 / мес.')).toBeVisible();
+    expect(await history()).toEqual([]);
+
+    // With it, the old price goes to the history from the chosen date.
+    await row.getByText('€17.00 / мес.').click();
+    await expect(from).toHaveText('15.04.2024');
+    await price.fill('18');
+    await save.click();
+    await expect(row.getByText('€18.00 / мес.')).toBeVisible();
+    expect(await history()).toEqual([['2024-04-15', '17']]);
+
+    // The next change can only start after the last one; Cancel keeps the price.
+    await row.getByText('€18.00 / мес.').click();
+    await expect(from).toHaveText('16.04.2024');
+    await price.fill('19');
+    await dialog.getByRole('button', { name: 'Отмена' }).click();
+    await expect(row.getByText('€18.00 / мес.')).toBeVisible();
+
+    // The clock in the price cell lists every price, newest first.
+    await row.getByLabel('История цен').hover();
+    await expect(page.getByText('с 15.04.2024 (текущая)')).toBeVisible();
+    await expect(page.getByText('с 01.01.2024', { exact: true })).toBeVisible();
   });
 });
 
