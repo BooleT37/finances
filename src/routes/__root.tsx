@@ -12,6 +12,7 @@ import {
   createTheme,
   Input,
   MantineProvider,
+  Table,
   Text,
   Title,
 } from '@mantine/core';
@@ -37,12 +38,14 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 
 import i18n, { isSupportedLanguage, LANGUAGE_STORAGE_KEY } from '~/lib/i18n';
 import inputClasses from '~/lib/mantine/Input.module.css';
+import tableClasses from '~/lib/mantine/Table.module.css';
 import { trpc, trpcClient } from '~/lib/trpc/client';
 
 const theme = createTheme({
   cursorType: 'pointer',
   components: {
     Input: Input.extend({ classNames: { input: inputClasses.input } }),
+    Table: Table.extend({ classNames: { tbody: tableClasses.tbody } }),
   },
 });
 

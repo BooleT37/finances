@@ -1,0 +1,5 @@
+/* mantine-react-table sets `position: relative` on the table body, which hides
+   the lines between coloured rows in Firefox. */
+tbody.tbody {
+  position: static;
+}
