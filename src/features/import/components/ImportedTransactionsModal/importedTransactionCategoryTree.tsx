@@ -15,7 +15,7 @@ import {
   type ImportedTransactionCategoryGroup,
 } from '~/features/import/importedTransactionCategoryOptions';
 import { buildSubscriptionValue } from '~/features/import/importedTransactionCategoryValue';
-import { useAvailableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
+import { useLinkableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
 import type { Subscription } from '~/features/subscriptions/schema';
 import type { TreeNode } from '~/shared/components/TreeSelect';
 
@@ -118,16 +118,16 @@ function categoryToTreeNode({
   };
 }
 
-/** The subscriptions the picker offers: those still unpaid in the selected period. */
+/** The subscriptions the picker offers: those a payment of the selected period can still be linked to. */
 export function useOfferedSubscriptions(): Subscription[] | undefined {
-  const availableSubscriptions = useAvailableSubscriptions();
+  const linkableSubscriptions = useLinkableSubscriptions();
 
   return useMemo(
     () =>
-      availableSubscriptions
+      linkableSubscriptions
         ?.filter((a) => a.transactionId === null)
         .map((a) => a.subscription),
-    [availableSubscriptions],
+    [linkableSubscriptions],
   );
 }
 

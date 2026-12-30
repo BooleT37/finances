@@ -13,8 +13,8 @@ import type {
 } from '~/features/savingSpendings/schema';
 import { getSourceMapQueryOptions } from '~/features/sources/facets/sourceMap';
 import type { Source } from '~/features/sources/schema';
-import type { AvailableSubscription } from '~/features/subscriptions/facets/availableSubscriptions';
 import { useAvailableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
+import type { AvailableSubscription } from '~/features/subscriptions/utils/availableSubscription';
 import { getTransactionsQueryOptions } from '~/features/transactions/queries';
 import { DATE_FORMAT } from '~/shared/constants';
 import { findByIdOrThrow, getOrThrow } from '~/shared/utils/getOrThrow';

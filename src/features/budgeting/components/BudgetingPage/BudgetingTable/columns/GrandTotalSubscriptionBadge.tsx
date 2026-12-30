@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { getSourceMapQueryOptions } from '~/features/sources/facets/sourceMap';
-import type { AvailableSubscription } from '~/features/subscriptions/facets/availableSubscriptions';
+import type { AvailableSubscription } from '~/features/subscriptions/utils/availableSubscription';
 import { CostList } from '~/shared/components/CostList';
 import { DATE_FORMAT } from '~/shared/constants';
 import { costToString } from '~/shared/utils/costToString';

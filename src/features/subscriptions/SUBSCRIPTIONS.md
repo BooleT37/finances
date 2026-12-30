@@ -18,9 +18,11 @@ Using the first date and the period, we can always unambiguously determine wheth
 
 ## Linking to Transactions
 
-By assigning a subscription to a transaction, we mark that subscription as paid for the month of that transaction. A subscription that's due in a month and has no such transaction is still pending.
+By assigning a subscription to a transaction, we mark that subscription as paid. A subscription that's due in a month and has no such transaction is still pending.
 
-Subscriptions also simplify adding new transactions: a new transaction can be linked to any pending subscription of its category. This marks the subscription as paid and fills in the name, cost (at the transaction's date) and source, if the transaction doesn't have them yet.
+A monthly subscription has to be paid in the month it's due. Any other can also be paid in the month before or the month after, since the money is often withdrawn a bit earlier or later than the due date. For example, a yearly subscription due on April 2nd can be linked to a transaction from March, April or May. Whichever month it's paid in, the payment belongs to the due date, so in April the subscription counts as paid. Each due date can have only one payment.
+
+Subscriptions also simplify adding new transactions: a transaction can be linked to any pending subscription of its category. This marks the subscription as paid and fills in the name, cost (at the transaction's date) and source, if the transaction doesn't have them yet.
 
 ## Price History
 

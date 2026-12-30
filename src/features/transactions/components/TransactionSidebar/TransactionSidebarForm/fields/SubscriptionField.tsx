@@ -5,7 +5,7 @@ import { useAtomValue } from 'jotai';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useAvailableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
+import { useLinkableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
 import { getSubscriptionCostAt } from '~/features/subscriptions/utils/priceHistory';
 
 import { TransactionSidebarMolecule } from '../../transactionSidebarMolecule';
@@ -25,13 +25,16 @@ export function SubscriptionField({ form }: Props) {
     form.values.transactionType === 'income'
       ? form.values.incomeCategory
       : form.values.expenseCategory;
-  const availableSubscriptions = useAvailableSubscriptions(
-    activeCategory !== null ? Number(activeCategory) : undefined,
-  );
+  const linkableSubscriptions = useLinkableSubscriptions();
 
   const subscriptionOptions = useMemo(
     () =>
-      (availableSubscriptions ?? [])
+      (linkableSubscriptions ?? [])
+        .filter(
+          (s) =>
+            activeCategory === null ||
+            s.subscription.categoryId === Number(activeCategory),
+        )
         .filter(
           (s) => s.transactionId === null || s.transactionId === editingId,
         )
@@ -39,15 +42,15 @@ export function SubscriptionField({ form }: Props) {
           value: String(s.subscription.id),
           label: s.subscription.name,
         })),
-    [availableSubscriptions, editingId],
+    [linkableSubscriptions, activeCategory, editingId],
   );
 
   const autofillSubscriptionFields = useCallback(
     (subscriptionId: string) => {
-      if (!availableSubscriptions) {
+      if (!linkableSubscriptions) {
         return;
       }
-      const available = availableSubscriptions.find(
+      const available = linkableSubscriptions.find(
         (s) => s.subscription.id === Number(subscriptionId),
       );
       if (!available) {
@@ -68,7 +71,7 @@ export function SubscriptionField({ form }: Props) {
         form.setFieldValue('source', String(sub.sourceId));
       }
     },
-    [availableSubscriptions, form],
+    [linkableSubscriptions, form],
   );
 
   if (subscriptionOptions.length === 0) {

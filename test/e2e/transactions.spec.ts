@@ -1080,6 +1080,55 @@ test.describe('Subscriptions', () => {
     await expect(updatedRow.getByText('-€9.99')).toBeVisible();
   });
 
+  test('edit transaction: link a yearly subscription due next month, which then counts as paid', async ({
+    page,
+    seedData,
+  }) => {
+    const insurance = await testPrisma.subscription.create({
+      data: {
+        name: 'Страховка',
+        cost: 168.5,
+        categoryId: seedData.categoryIds.развлечения,
+        period: 12,
+        firstDate: new Date(Date.UTC(TODAY_YEAR - 1, TODAY_MONTH + 1, 2)),
+        active: true,
+        projectId: seedData.projectId,
+      },
+    });
+    const payment = await testPrisma.expense.create({
+      data: {
+        name: 'Списание',
+        cost: 168.5,
+        date: new Date(TODAY_YEAR, TODAY_MONTH, TODAY_DAY),
+        categoryId: seedData.categoryIds.развлечения,
+        projectId: seedData.projectId,
+      },
+    });
+    await page.goto('/transactions');
+
+    const row = await findTransactionRow(page, {
+      name: 'Списание',
+      categoryId: seedData.categoryIds.развлечения,
+    });
+    await row.getByRole('button', { name: 'Редактировать' }).click();
+    await selectOption(page, 'Подписка', 'Страховка');
+    await expect
+      .poll(async () => {
+        const { subscriptionId } = await testPrisma.expense.findUniqueOrThrow({
+          where: { id: payment.id },
+        });
+        return subscriptionId;
+      })
+      .toBe(insurance.id);
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByText(/^Ещё/).hover();
+    const upcomingSubscriptions = page.getByLabel(/^Ещё/);
+    await expect(upcomingSubscriptions.getByText('Netflix')).toBeVisible();
+    await expect(upcomingSubscriptions.getByText('Страховка')).toHaveCount(0);
+  });
+
   test('toggle upcoming subscriptions: rows appear/disappear, no actions, excluded from total', async ({
     page,
     seedData,

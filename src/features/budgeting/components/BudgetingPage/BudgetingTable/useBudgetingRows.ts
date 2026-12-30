@@ -13,8 +13,8 @@ import {
 } from '~/features/categories/facets/categoriesOrder';
 import { getCategoriesQueryOptions } from '~/features/categories/queries';
 import type { Category } from '~/features/categories/schema';
-import type { AvailableSubscription } from '~/features/subscriptions/facets/availableSubscriptions';
 import { useAvailableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
+import type { AvailableSubscription } from '~/features/subscriptions/utils/availableSubscription';
 import { getTransactionsQueryOptions } from '~/features/transactions/queries';
 import { decimalSum } from '~/shared/utils/decimalMath';
 

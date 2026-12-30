@@ -1,7 +1,7 @@
 import type Decimal from 'decimal.js';
 
 import type { ForecastLineItem } from '~/features/budgeting/schema';
-import type { AvailableSubscription } from '~/features/subscriptions/facets/availableSubscriptions';
+import type { AvailableSubscription } from '~/features/subscriptions/utils/availableSubscription';
 
 import type { BudgetingRowId } from './budgetingRowId';
 import type { SubscriptionsFillPlans } from './fillPlans';
