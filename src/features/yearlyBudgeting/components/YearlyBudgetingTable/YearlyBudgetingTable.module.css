@@ -1,0 +1,23 @@
+/* Lines are shadows rather than borders: Firefox hides cell borders in this table. */
+.groupStart,
+.groupHeaderRow th {
+  --line-color: rgba(0, 0, 0, 0.13);
+}
+
+.groupStart {
+  box-shadow: inset 1px 0 var(--line-color);
+}
+
+.groupHeaderRow {
+  border-bottom: none;
+}
+
+.groupHeaderRow th {
+  box-shadow: inset 0 -1px var(--line-color);
+}
+
+.groupHeaderRow th.groupStart {
+  box-shadow:
+    inset 1px 0 var(--line-color),
+    inset 0 -1px var(--line-color);
+}

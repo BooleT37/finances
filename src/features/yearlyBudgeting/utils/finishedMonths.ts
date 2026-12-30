@@ -22,12 +22,10 @@ export function getCountedMonths(
   );
 }
 
+/** Months that keep the next year from being planned: not over yet or without transactions. */
 export function getMissingMonths(
   transactions: Transaction[],
   year: number,
 ): number[] {
-  return difference(
-    getFinishedMonths(year),
-    transactions.map((tx) => tx.date.month()),
-  );
+  return difference(range(0, 12), getCountedMonths(transactions, year));
 }

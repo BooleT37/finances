@@ -3,12 +3,29 @@
     "name": "Name",
     "actual": "Actual {{year}}",
     "averagePerMonth": "Avg per month",
-    "total": "Total"
+    "total": "Total",
+    "plan": "Plan {{year}}",
+    "perMonth": "Per month",
+    "oneTime": "One-time",
+    "comment": "Comment"
   },
   "expenses": "Expenses",
   "grandTotal": "Total",
   "income": "Income",
-  "missingMonths": "{{year}} has months without transactions, so averages skip them: {{months}}",
   "restSubcategory": "Rest",
-  "savings": "To savings"
+  "savings": "To savings",
+  "other": "Other",
+  "start": {
+    "button": "Start planning {{year}}",
+    "error": "Could not fill in the plan",
+    "missingMonths": "Available once every month of {{lastYear}} is over and has transactions. Still missing: {{months}}"
+  },
+  "reset": {
+    "button": "Reset the data",
+    "confirmTitle": "Reset the plan for {{year}}?",
+    "confirmMessage": "All amounts, checkboxes and comments will be replaced with new values based on {{lastYear}} and your current subscriptions. This cannot be undone.",
+    "confirm": "Reset",
+    "cancel": "Cancel"
+  },
+  "subscription": "Subscription"
 }

@@ -1,4 +1,5 @@
-import { Alert, Group, Stack, Text } from '@mantine/core';
+import { Group, Stack, Text } from '@mantine/core';
+import { IconRepeat } from '@tabler/icons-react';
 import { useAtomValue } from 'jotai';
 import {
   MantineReactTable,
@@ -9,27 +10,38 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { NameWithOptionalIcon } from '~/features/categories/components/NameWithOptionalIcon';
-import { MONTH_NAME_FORMAT } from '~/shared/constants';
 import { useTableLocalization } from '~/shared/hooks/useTableLocalization';
-import { getToday } from '~/shared/utils/today';
 import { selectedYearAtom } from '~/stores/month';
 
 import type { YearlyBudgetingRow } from './buildYearlyBudgetingRows';
+import { StartPlanningButton } from './StartPlanningButton';
 import { useYearlyBudgetingRows } from './useYearlyBudgetingRows';
 import { useYearlyBudgetingTableColumns } from './useYearlyBudgetingTableColumns';
+import styles from './YearlyBudgetingTable.module.css';
+
+const FIRST_COLUMNS_OF_GROUPS = [
+  'lastYear',
+  'lastYearAverage',
+  'plan',
+  'plan-monthlySum',
+  'comment',
+];
+
+const getColumnClassName = (columnId: string) =>
+  FIRST_COLUMNS_OF_GROUPS.includes(columnId) ? styles.groupStart : undefined;
 
 const EMPTY_ROWS: YearlyBudgetingRow[] = [];
 
 export function YearlyBudgetingTable() {
-  const { t, i18n } = useTranslation('yearlyBudgeting');
+  const { t } = useTranslation('yearlyBudgeting');
   const year = useAtomValue(selectedYearAtom);
   const data = useYearlyBudgetingRows(year);
-  const columns = useYearlyBudgetingTableColumns(year, data?.lastYearTotal);
-  const localization = useTableLocalization();
-
-  const missingMonthNames = (data?.lastYearMissingMonths ?? []).map((month) =>
-    getToday().month(month).locale(i18n.language).format(MONTH_NAME_FORMAT),
+  const columns = useYearlyBudgetingTableColumns(
+    year,
+    data?.lastYearTotal,
+    data?.planTotal,
   );
+  const localization = useTableLocalization();
 
   const table = useMantineReactTable({
     columns,
@@ -59,21 +71,29 @@ export function YearlyBudgetingTable() {
     },
     mantineTableContainerProps: {
       style: {
-        // subtract 2px for the MRT Paper's 1px top + 1px bottom border
+        // subtract the button with the gap below it, and 2px for the MRT Paper's
+        // 1px top + 1px bottom border
         maxHeight:
-          'calc(100dvh - var(--app-shell-header-height) - var(--app-shell-padding) * 2 - 2px)',
+          'calc(100dvh - var(--app-shell-header-height) - var(--app-shell-padding) * 2 - 36px - var(--mantine-spacing-sm) - 2px)',
       },
     },
     // The column group has no footer, but MRT still renders an empty row for it
     mantineTableFooterRowProps: ({ footerGroup }) => ({
       display: footerGroup.depth === 0 ? 'none' : undefined,
     }),
-    mantineTableFooterCellProps: {
+    mantineTableHeadRowProps: ({ headerGroup }) => ({
+      className: headerGroup.depth === 0 ? styles.groupHeaderRow : undefined,
+    }),
+    mantineTableHeadCellProps: ({ column }) => ({
+      className: getColumnClassName(column.id),
+    }),
+    mantineTableFooterCellProps: ({ column }) => ({
+      className: getColumnClassName(column.id),
       style: {
         padding:
           'var(--table-vertical-spacing) var(--table-horizontal-spacing, var(--mantine-spacing-xs))',
       },
-    },
+    }),
     displayColumnDefOptions: {
       'mrt-row-expand': {
         header: t('columns.name'),
@@ -85,19 +105,29 @@ export function YearlyBudgetingTable() {
         Cell: ({ row, table: tableInstance }) => (
           <Group align="center" gap="xs" wrap="nowrap">
             <MRT_ExpandButton row={row} table={tableInstance} />
-            <NameWithOptionalIcon
-              name={row.original.name}
-              icon={row.original.icon}
-              reserveIconSpace={row.depth > 0}
-            />
+            {row.original.forecast?.subscriptionName ? (
+              <Group gap={4} wrap="nowrap">
+                <IconRepeat size="1.25em" aria-label={t('subscription')} />
+                {row.original.name}
+              </Group>
+            ) : (
+              <NameWithOptionalIcon
+                name={row.original.name}
+                icon={row.original.icon}
+                reserveIconSpace={row.depth > 0}
+              />
+            )}
           </Group>
         ),
         size: 240,
       },
     },
-    mantineTableBodyCellProps: {
-      style: { padding: '6px var(--mantine-spacing-xs)' },
-    },
+    mantineTableBodyCellProps: ({ column }) => ({
+      className: getColumnClassName(column.id),
+      style: {
+        padding: '6px var(--mantine-spacing-xs)',
+      },
+    }),
     mantineTableBodyRowProps: ({ row }) => ({
       style: {
         background:
@@ -112,13 +142,12 @@ export function YearlyBudgetingTable() {
 
   return (
     <Stack gap="sm">
-      {missingMonthNames.length > 0 && (
-        <Alert color="yellow" p="xs">
-          {t('missingMonths', {
-            year: year - 1,
-            months: missingMonthNames.join(', '),
-          })}
-        </Alert>
+      {data && (
+        <StartPlanningButton
+          year={year}
+          isPlanStarted={data.planTotal !== undefined}
+          lastYearMissingMonths={data.lastYearMissingMonths}
+        />
       )}
       <MantineReactTable table={table} />
     </Stack>

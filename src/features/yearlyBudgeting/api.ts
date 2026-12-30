@@ -18,7 +18,7 @@ import {
   yearForecastSchema,
 } from './schema';
 import { buildStartingYearForecasts } from './utils/buildStartingYearForecasts';
-import { getCountedMonths } from './utils/finishedMonths';
+import { getMissingMonths } from './utils/finishedMonths';
 
 async function findYearTransactions(
   tx: Prisma.TransactionClient,
@@ -102,7 +102,7 @@ export const startYearForecasts = createServerFn({ method: 'POST' })
         lastYear,
         projectId,
       );
-      if (getCountedMonths(lastYearTransactions, lastYear).length < 12) {
+      if (getMissingMonths(lastYearTransactions, lastYear).length > 0) {
         throw new Error(
           `Cannot plan ${year} until every month of ${lastYear} is over and has transactions`,
         );

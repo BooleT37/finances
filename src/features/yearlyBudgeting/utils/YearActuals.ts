@@ -11,14 +11,19 @@ export interface YearFigures {
   monthlyAverage: Decimal;
 }
 
+interface YearMonth {
+  transactions: Transaction[];
+  actuals: MonthActuals;
+}
+
 /**
  * Actual transaction totals for a single year. The average is taken over
  * `countedMonths`, zero values included, so that the averages of categories add
  * up to the average of their group.
  */
 export class YearActuals {
-  private readonly allMonths: MonthActuals[];
-  private readonly countedMonths: MonthActuals[];
+  private readonly allMonths: YearMonth[];
+  private readonly countedMonths: YearMonth[];
 
   constructor(
     yearTx: Transaction[],
@@ -26,19 +31,20 @@ export class YearActuals {
     countedMonths: number[],
   ) {
     const txByMonth = Object.groupBy(yearTx, (tx) => tx.date.month());
-    const months = Array.from(
-      { length: 12 },
-      (_, month) => new MonthActuals(txByMonth[month] ?? [], categories),
-    );
+    const months = Array.from({ length: 12 }, (_, month) => {
+      const transactions = txByMonth[month] ?? [];
+      return {
+        transactions,
+        actuals: new MonthActuals(transactions, categories),
+      };
+    });
     this.allMonths = months;
     this.countedMonths = months.filter((_, month) =>
       countedMonths.includes(month),
     );
   }
 
-  private computeFigures(
-    getValue: (month: MonthActuals) => Decimal,
-  ): YearFigures {
+  private computeFigures(getValue: (month: YearMonth) => Decimal): YearFigures {
     return {
       total: decimalSum(...this.allMonths.map(getValue)),
       monthlyAverage: decimalAverage(...this.countedMonths.map(getValue)),
@@ -47,23 +53,25 @@ export class YearActuals {
 
   /** Income + expenses + savings. */
   getTotal(): YearFigures {
-    return this.computeFigures((month) => month.getTotal());
+    return this.computeFigures(({ actuals }) => actuals.getTotal());
   }
 
   getTotalExpenses(): YearFigures {
-    return this.computeFigures((month) => month.getTotalExpenses());
+    return this.computeFigures(({ actuals }) => actuals.getTotalExpenses());
   }
 
   getTotalIncome(): YearFigures {
-    return this.computeFigures((month) => month.getTotalIncome());
+    return this.computeFigures(({ actuals }) => actuals.getTotalIncome());
   }
 
   getTotalSavings(): YearFigures {
-    return this.computeFigures((month) => month.getTotalSavings());
+    return this.computeFigures(({ actuals }) => actuals.getTotalSavings());
   }
 
   getCategory(categoryId: number): YearFigures {
-    return this.computeFigures((month) => month.getCategoryTotal(categoryId));
+    return this.computeFigures(({ actuals }) =>
+      actuals.getCategoryTotal(categoryId),
+    );
   }
 
   /** subcategoryId=null → rest row */
@@ -71,8 +79,30 @@ export class YearActuals {
     categoryId: number,
     subcategoryId: number | null,
   ): YearFigures {
-    return this.computeFigures((month) =>
-      month.getSubcategoryTotal(categoryId, subcategoryId),
+    return this.computeFigures(({ actuals }) =>
+      actuals.getSubcategoryTotal(categoryId, subcategoryId),
+    );
+  }
+
+  /** Payments of the subscription that were made in the given category. */
+  getSubscription(
+    subscriptionId: number,
+    categoryId: number,
+    subcategoryId: number | null,
+  ): YearFigures {
+    return this.computeFigures(({ transactions }) =>
+      decimalSum(
+        ...transactions
+          .filter(
+            (tx) =>
+              tx.subscriptionId === subscriptionId &&
+              tx.categoryId === categoryId &&
+              tx.subcategoryId === subcategoryId,
+          )
+          .map((tx) =>
+            tx.cost.minus(decimalSum(...tx.components.map((c) => c.cost))),
+          ),
+      ),
     );
   }
 }
