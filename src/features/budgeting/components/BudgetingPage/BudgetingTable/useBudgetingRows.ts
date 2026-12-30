@@ -16,7 +16,7 @@ import type { Category } from '~/features/categories/schema';
 import type { AvailableSubscription } from '~/features/subscriptions/facets/availableSubscriptions';
 import { useAvailableSubscriptions } from '~/features/subscriptions/facets/availableSubscriptions';
 import { getTransactionsQueryOptions } from '~/features/transactions/queries';
-import { decimalSum } from '~/shared/utils/decimalSum';
+import { decimalSum } from '~/shared/utils/decimalMath';
 
 import { buildBudgetingRowId } from './budgetingRowId';
 import type { BudgetingGrandTotal, BudgetingRow } from './BudgetingTable.types';

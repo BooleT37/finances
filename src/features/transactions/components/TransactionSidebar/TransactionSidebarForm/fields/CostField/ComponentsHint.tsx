@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getCategoryMapQueryOptions } from '~/features/categories/facets/categoryMap';
 import { costToString } from '~/shared/utils/costToString';
-import { decimalSum } from '~/shared/utils/decimalSum';
+import { decimalSum } from '~/shared/utils/decimalMath';
 import { findByIdOrThrow, getOrThrow } from '~/shared/utils/getOrThrow';
 
 import type { TransactionComponentData } from '../../transactionFormValues';

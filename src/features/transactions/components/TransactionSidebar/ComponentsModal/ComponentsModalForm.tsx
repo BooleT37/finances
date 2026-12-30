@@ -14,7 +14,7 @@ import {
 import { getCategoryMapQueryOptions } from '~/features/categories/facets/categoryMap';
 import { adaptCost } from '~/shared/utils/adaptCost';
 import { costToString } from '~/shared/utils/costToString';
-import { decimalSum } from '~/shared/utils/decimalSum';
+import { decimalSum } from '~/shared/utils/decimalMath';
 import { getOrThrow } from '~/shared/utils/getOrThrow';
 
 import type { TransactionComponentData } from '../TransactionSidebarForm/transactionFormValues';

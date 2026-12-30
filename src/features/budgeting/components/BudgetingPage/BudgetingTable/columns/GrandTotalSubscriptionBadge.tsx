@@ -10,7 +10,7 @@ import type { AvailableSubscription } from '~/features/subscriptions/facets/avai
 import { CostList } from '~/shared/components/CostList';
 import { DATE_FORMAT } from '~/shared/constants';
 import { costToString } from '~/shared/utils/costToString';
-import { decimalSum } from '~/shared/utils/decimalSum';
+import { decimalSum } from '~/shared/utils/decimalMath';
 
 import type { RowSubscriptions } from '../BudgetingTable.types';
 import { countFilledRows } from '../fillPlans';

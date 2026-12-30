@@ -1,6 +1,6 @@
 import Decimal from 'decimal.js';
 
-import { decimalSum } from '~/shared/utils/decimalSum';
+import { decimalSum } from '~/shared/utils/decimalMath';
 
 import type { MonthActuals } from './MonthActuals';
 

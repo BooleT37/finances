@@ -2,7 +2,7 @@ import Decimal from 'decimal.js';
 
 import type { Category } from '~/features/categories/schema';
 
-import { decimalSum } from './decimalSum';
+import { decimalSum } from './decimalMath';
 
 export interface TxComponent {
   cost: Decimal;

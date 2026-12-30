@@ -12,7 +12,7 @@ import { getCategoryMapQueryOptions } from '~/features/categories/facets/categor
 import type { Category } from '~/features/categories/schema';
 import { getSavingSpendingsQueryOptions } from '~/features/savingSpendings/queries';
 import type { SavingSpending } from '~/features/savingSpendings/schema';
-import { decimalSum } from '~/shared/utils/decimalSum';
+import { decimalSum } from '~/shared/utils/decimalMath';
 import { getOrThrow } from '~/shared/utils/getOrThrow';
 import { selectedMonthAtom, selectedYearAtom } from '~/stores/month';
 
