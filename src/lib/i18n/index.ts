@@ -16,6 +16,7 @@ import { i18nResources as sourcesResources } from '~/features/sources/i18n';
 import { i18nResources as statisticsResources } from '~/features/statistics/i18n';
 import { i18nResources as subscriptionsResources } from '~/features/subscriptions/i18n';
 import { i18nResources as transactionsResources } from '~/features/transactions/i18n';
+import { i18nResources as yearlyBudgetingResources } from '~/features/yearlyBudgeting/i18n';
 
 import commonEn from './locales/en/common.json' with { type: 'json' };
 import homeEn from './locales/en/home.json' with { type: 'json' };
@@ -30,6 +31,7 @@ export const resources = {
     ...transactionsResources.en,
     ...importResources.en,
     ...budgetingResources.en,
+    ...yearlyBudgetingResources.en,
     ...savingSpendingsResources.en,
     ...categoriesResources.en,
     ...sourcesResources.en,
@@ -49,6 +51,7 @@ export const resources = {
     ...transactionsResources.ru,
     ...importResources.ru,
     ...budgetingResources.ru,
+    ...yearlyBudgetingResources.ru,
     ...savingSpendingsResources.ru,
     ...categoriesResources.ru,
     ...sourcesResources.ru,

@@ -1,0 +1,14 @@
+{
+  "columns": {
+    "name": "Name",
+    "actual": "Actual {{year}}",
+    "averagePerMonth": "Avg per month",
+    "total": "Total"
+  },
+  "expenses": "Expenses",
+  "grandTotal": "Total",
+  "income": "Income",
+  "missingMonths": "{{year}} has months without transactions, so averages skip them: {{months}}",
+  "restSubcategory": "Rest",
+  "savings": "To savings"
+}

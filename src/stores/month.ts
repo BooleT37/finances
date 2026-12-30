@@ -26,7 +26,7 @@ export const selectedMonthAtom = atom(
   (get) => parseInt(get(selectedMonthKeyAtom).slice(5, 7), 10) - 1,
 );
 
-/** Whether the navigator shows individual months or full years. Only meaningful on Expenses page. */
+/** Whether the navigator shows individual months or full years. Shared by the Transactions and Planning pages. */
 export const viewModeAtom = atomWithStorage<'month' | 'year'>(
   'finances.viewMode',
   'month',

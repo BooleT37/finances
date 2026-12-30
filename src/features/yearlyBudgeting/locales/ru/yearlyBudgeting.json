@@ -1,0 +1,14 @@
+{
+  "columns": {
+    "name": "Категория",
+    "actual": "Факт {{year}}",
+    "averagePerMonth": "В среднем за месяц",
+    "total": "Всего"
+  },
+  "expenses": "Расходы",
+  "grandTotal": "Итого",
+  "income": "Доходы",
+  "missingMonths": "За {{year}} год есть месяцы без транзакций, средние считаются без них: {{months}}",
+  "restSubcategory": "Остальное",
+  "savings": "В сбережения"
+}
