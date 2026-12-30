@@ -1,8 +1,8 @@
 import Decimal from 'decimal.js';
 
 import type { Category } from '~/features/categories/schema';
+import { MonthActuals } from '~/shared/utils/MonthActuals';
 
-import { MonthActuals } from './MonthActuals';
 import { TransactionAverages } from './TransactionAverages';
 
 const d = (n: string) => new Decimal(n);

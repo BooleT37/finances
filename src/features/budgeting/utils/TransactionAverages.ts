@@ -1,8 +1,7 @@
 import Decimal from 'decimal.js';
 
 import { decimalSum } from '~/shared/utils/decimalMath';
-
-import type { MonthActuals } from './MonthActuals';
+import type { MonthActuals } from '~/shared/utils/MonthActuals';
 
 const ZERO = new Decimal(0);
 

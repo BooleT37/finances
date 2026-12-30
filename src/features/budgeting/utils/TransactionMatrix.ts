@@ -1,4 +1,4 @@
-import { MonthActuals, type MonthKey } from './MonthActuals';
+import { MonthActuals, type MonthKey } from '~/shared/utils/MonthActuals';
 
 const EMPTY_MONTH_ACTUALS = new MonthActuals([], []);
 

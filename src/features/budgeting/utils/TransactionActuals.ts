@@ -1,7 +1,7 @@
 import type { Category } from '~/features/categories/schema';
 import type { Transaction } from '~/features/transactions/schema';
+import { MonthActuals, type MonthKey } from '~/shared/utils/MonthActuals';
 
-import { MonthActuals, type MonthKey } from './MonthActuals';
 import { TransactionAverages } from './TransactionAverages';
 import { TransactionMatrix } from './TransactionMatrix';
 
