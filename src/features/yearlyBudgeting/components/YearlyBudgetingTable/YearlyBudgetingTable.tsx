@@ -2,6 +2,7 @@ import { Group, Stack, Text } from '@mantine/core';
 import { useAtomValue } from 'jotai';
 import {
   MantineReactTable,
+  MRT_ExpandAllButton,
   MRT_ExpandButton,
   type MRT_ExpandedState,
   useMantineReactTable,
@@ -51,7 +52,6 @@ export function YearlyBudgetingTable() {
     getSubRows: (row) => row.subRows,
     getRowId: (row) => row.id,
     enableExpanding: true,
-    enableExpandAll: false,
     enableTopToolbar: false,
     enableBottomToolbar: false,
     enablePagination: false,
@@ -101,6 +101,12 @@ export function YearlyBudgetingTable() {
     displayColumnDefOptions: {
       'mrt-row-expand': {
         header: t('columns.name'),
+        Header: ({ table: tableInstance }) => (
+          <Group gap="xs" wrap="nowrap">
+            <MRT_ExpandAllButton table={tableInstance} />
+            {t('columns.name')}
+          </Group>
+        ),
         Footer: () => (
           <Text size="sm" fw={600}>
             {t('grandTotal')}

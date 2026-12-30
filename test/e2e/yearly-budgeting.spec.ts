@@ -266,4 +266,25 @@ test.describe('Yearly budgeting', () => {
       getCell(getRow(page, 'Netflix'), 'plan-monthlySum'),
     ).toHaveText('-€15.99');
   });
+
+  test('expands and collapses all rows', async ({ page, seedData }) => {
+    await createPlan(seedData);
+    await openYearView(page);
+
+    const expandAllButton = page.getByRole('button', {
+      name: 'Раскрыть все',
+    });
+    await expect(getRow(page, 'Развлечения')).toBeVisible();
+    await expect(getRow(page, 'Netflix')).toHaveCount(0);
+
+    await expandAllButton.click();
+    await expect(getRow(page, 'Netflix')).toBeVisible();
+
+    await expandAllButton.click();
+    await expect(page.locator('tbody tr')).toHaveText([
+      /^Расходы/,
+      /^В сбережения/,
+      /^Доходы/,
+    ]);
+  });
 });
