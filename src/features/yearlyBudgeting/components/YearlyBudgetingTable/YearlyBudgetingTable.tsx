@@ -128,6 +128,7 @@ export function YearlyBudgetingTable() {
       },
     },
     mantineTableBodyCellProps: ({ column, row }) => ({
+      'data-testing-column': column.id,
       className: getColumnClassName(column.id),
       style: {
         padding: '6px var(--mantine-spacing-xs)',
