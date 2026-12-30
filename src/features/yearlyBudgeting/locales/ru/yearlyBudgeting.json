@@ -27,5 +27,7 @@
     "confirm": "Сбросить",
     "cancel": "Отмена"
   },
-  "subscription": "Подписка"
+  "subscription": "Подписка",
+  "includeSubscription": "Учитывать {{name}} в плане",
+  "saveError": "Не удалось сохранить изменение"
 }

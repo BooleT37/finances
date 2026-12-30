@@ -27,5 +27,7 @@
     "confirm": "Reset",
     "cancel": "Cancel"
   },
-  "subscription": "Subscription"
+  "subscription": "Subscription",
+  "includeSubscription": "Include {{name}} in the plan",
+  "saveError": "Could not save the change"
 }

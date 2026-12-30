@@ -23,6 +23,8 @@ export interface YearlyBudgetingRow {
   plan: PlanFigures;
   /** Missing on rows that sum up others, and in categories added after the plan was started. */
   forecast?: YearForecast;
+  /** What the row's plan is saved under. Missing on rows that sum up others. */
+  forecastKey?: Pick<YearForecast, 'categoryId' | 'subcategoryId'>;
   subRows?: YearlyBudgetingRow[];
 }
 
@@ -92,6 +94,7 @@ function buildSubscriptionRow(
           ),
     plan: buildPlanFigures(forecast.monthlySum, forecast.oneTimeSum),
     forecast,
+    forecastKey: { categoryId, subcategoryId },
   };
 }
 
@@ -128,6 +131,7 @@ function buildLowestLevelRows(
         forecast?.oneTimeSum ?? ZERO,
       ),
       forecast,
+      forecastKey: { categoryId, subcategoryId },
     },
   ];
 }

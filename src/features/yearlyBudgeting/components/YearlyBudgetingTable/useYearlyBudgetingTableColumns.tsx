@@ -1,17 +1,24 @@
 import { Text } from '@mantine/core';
-import type Decimal from 'decimal.js';
+import Decimal from 'decimal.js';
 import type { TFunction } from 'i18next';
-import { createMRTColumnHelper, type MRT_Row } from 'mantine-react-table-open';
-import { useMemo } from 'react';
+import {
+  createMRTColumnHelper,
+  type MRT_Cell,
+  type MRT_Row,
+  type MRT_TableInstance,
+} from 'mantine-react-table-open';
+import { type FocusEvent, type KeyboardEvent, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { YearFigures } from '~/features/yearlyBudgeting/utils/YearActuals';
 import { costToString } from '~/shared/utils/costToString';
+import { openCellForEditing } from '~/shared/utils/table/openCellForEditing';
 
 import type {
   PlanFigures,
   YearlyBudgetingRow,
 } from './buildYearlyBudgetingRows';
+import type { useSaveYearForecast } from './useSaveYearForecast';
 
 const columnHelper = createMRTColumnHelper<YearlyBudgetingRow>();
 
@@ -32,31 +39,90 @@ function TotalFooter({ cost }: { cost: Decimal | undefined }) {
   );
 }
 
+type SaveForecast = ReturnType<typeof useSaveYearForecast>;
+
+const isEditable = (row: MRT_Row<YearlyBudgetingRow>) =>
+  row.original.forecastKey !== undefined;
+
+const openOnClick = ({
+  row,
+  cell,
+  table,
+}: {
+  row: MRT_Row<YearlyBudgetingRow>;
+  cell: MRT_Cell<YearlyBudgetingRow>;
+  table: MRT_TableInstance<YearlyBudgetingRow>;
+}) => ({
+  onClick: () => {
+    if (isEditable(row)) {
+      openCellForEditing(table, cell);
+    }
+  },
+});
+
+const buildEditKeyHandler =
+  (table: MRT_TableInstance<YearlyBudgetingRow>) =>
+  (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      table.setEditingCell(null);
+    } else if (event.key === 'Enter') {
+      event.currentTarget.blur();
+    }
+  };
+
 function buildPlanColumns(
   t: TFunction<'yearlyBudgeting'>,
   year: number,
   planTotal: PlanFigures,
+  saveForecast: SaveForecast,
 ) {
   const buildSumColumn = (figure: keyof PlanFigures, header: string) =>
-    columnHelper.accessor((row) => row.plan[figure], {
+    columnHelper.accessor((row) => row.plan[figure].abs().toNumber(), {
       id: `plan-${figure}`,
       header,
       Cell: ({ row }) => (
         <Text size="sm">{costToString(row.original.plan[figure])}</Text>
       ),
+      enableEditing: false,
       Footer: () => <TotalFooter cost={planTotal[figure]} />,
       sortingFn: sortWithinGroups((row) => row.plan[figure]),
       sortDescFirst: true,
       size: 110,
     });
 
+  const buildEditableSumColumn = (
+    figure: 'monthlySum' | 'oneTimeSum',
+    header: string,
+  ) => ({
+    ...buildSumColumn(figure, header),
+    enableEditing: isEditable,
+    mantineTableBodyCellProps: openOnClick,
+    mantineEditTextInputProps: ({
+      row,
+      table,
+    }: {
+      row: MRT_Row<YearlyBudgetingRow>;
+      table: MRT_TableInstance<YearlyBudgetingRow>;
+    }) => ({
+      type: 'number',
+      onBlur: (event: FocusEvent<HTMLInputElement>) => {
+        const entered = new Decimal(event.target.value || 0).abs();
+        if (!entered.eq(row.original.plan[figure].abs())) {
+          saveForecast(row.original, { [figure]: entered.toString() });
+        }
+      },
+      onKeyDown: buildEditKeyHandler(table),
+    }),
+  });
+
   return [
     columnHelper.group({
       id: 'plan',
       header: t('columns.plan', { year }),
       columns: [
-        buildSumColumn('monthlySum', t('columns.perMonth')),
-        buildSumColumn('oneTimeSum', t('columns.oneTime')),
+        buildEditableSumColumn('monthlySum', t('columns.perMonth')),
+        buildEditableSumColumn('oneTimeSum', t('columns.oneTime')),
         buildSumColumn('total', t('columns.total')),
       ],
     }),
@@ -64,6 +130,17 @@ function buildPlanColumns(
       id: 'comment',
       header: t('columns.comment'),
       enableSorting: false,
+      enableEditing: isEditable,
+      mantineTableBodyCellProps: openOnClick,
+      mantineEditTextInputProps: ({ row, table }) => ({
+        onBlur: (event) => {
+          const { value } = event.target;
+          if (value !== (row.original.forecast?.comment ?? '')) {
+            saveForecast(row.original, { comment: value });
+          }
+        },
+        onKeyDown: buildEditKeyHandler(table),
+      }),
     }),
   ];
 }
@@ -72,6 +149,7 @@ export function useYearlyBudgetingTableColumns(
   year: number,
   lastYearTotal: YearFigures | undefined,
   planTotal: PlanFigures | undefined,
+  saveForecast: SaveForecast,
 ) {
   const { t } = useTranslation('yearlyBudgeting');
 
@@ -84,6 +162,7 @@ export function useYearlyBudgetingTableColumns(
           columnHelper.accessor((row) => row.lastYear.monthlyAverage, {
             id: 'lastYearAverage',
             header: t('columns.averagePerMonth'),
+            enableEditing: false,
             Cell: ({ row }) => (
               <Text size="sm">
                 {costToString(row.original.lastYear.monthlyAverage)}
@@ -97,6 +176,7 @@ export function useYearlyBudgetingTableColumns(
           columnHelper.accessor((row) => row.lastYear.total, {
             id: 'lastYearTotal',
             header: t('columns.total'),
+            enableEditing: false,
             Cell: ({ row }) => (
               <Text size="sm">{costToString(row.original.lastYear.total)}</Text>
             ),
@@ -107,8 +187,8 @@ export function useYearlyBudgetingTableColumns(
           }),
         ],
       }),
-      ...(planTotal ? buildPlanColumns(t, year, planTotal) : []),
+      ...(planTotal ? buildPlanColumns(t, year, planTotal, saveForecast) : []),
     ],
-    [t, year, lastYearTotal, planTotal],
+    [t, year, lastYearTotal, planTotal, saveForecast],
   );
 }

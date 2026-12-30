@@ -1,5 +1,4 @@
 import { Group, Stack, Text } from '@mantine/core';
-import { IconRepeat } from '@tabler/icons-react';
 import { useAtomValue } from 'jotai';
 import {
   MantineReactTable,
@@ -15,6 +14,8 @@ import { selectedYearAtom } from '~/stores/month';
 
 import type { YearlyBudgetingRow } from './buildYearlyBudgetingRows';
 import { StartPlanningButton } from './StartPlanningButton';
+import { SubscriptionName } from './SubscriptionName';
+import { useSaveYearForecast } from './useSaveYearForecast';
 import { useYearlyBudgetingRows } from './useYearlyBudgetingRows';
 import { useYearlyBudgetingTableColumns } from './useYearlyBudgetingTableColumns';
 import styles from './YearlyBudgetingTable.module.css';
@@ -40,6 +41,7 @@ export function YearlyBudgetingTable() {
     year,
     data?.lastYearTotal,
     data?.planTotal,
+    useSaveYearForecast(year),
   );
   const localization = useTableLocalization();
 
@@ -57,6 +59,8 @@ export function YearlyBudgetingTable() {
     enableColumnDragging: false,
     enableStickyHeader: true,
     enableStickyFooter: true,
+    editDisplayMode: 'cell',
+    enableEditing: true,
     localization,
     initialState: {
       expanded: {
@@ -106,10 +110,11 @@ export function YearlyBudgetingTable() {
           <Group align="center" gap="xs" wrap="nowrap">
             <MRT_ExpandButton row={row} table={tableInstance} />
             {row.original.forecast?.subscriptionName ? (
-              <Group gap={4} wrap="nowrap">
-                <IconRepeat size="1.25em" aria-label={t('subscription')} />
-                {row.original.name}
-              </Group>
+              <SubscriptionName
+                year={year}
+                name={row.original.name}
+                forecast={row.original.forecast}
+              />
             ) : (
               <NameWithOptionalIcon
                 name={row.original.name}
@@ -122,10 +127,14 @@ export function YearlyBudgetingTable() {
         size: 240,
       },
     },
-    mantineTableBodyCellProps: ({ column }) => ({
+    mantineTableBodyCellProps: ({ column, row }) => ({
       className: getColumnClassName(column.id),
       style: {
         padding: '6px var(--mantine-spacing-xs)',
+        ...(row.original.forecast?.isIncluded === false && {
+          color: 'var(--mantine-color-dimmed)',
+          textDecoration: 'line-through',
+        }),
       },
     }),
     mantineTableBodyRowProps: ({ row }) => ({
