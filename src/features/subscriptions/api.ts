@@ -214,7 +214,7 @@ export const deleteSubscription = createServerFn({ method: 'POST' })
     await prisma.$transaction(async (tx) => {
       // Composite FK can't SetNull — null the references first. A forecast
       // line item outlives the subscription that filled it in, as an ordinary
-      // hand-written line.
+      // hand-written line. A yearly plan row outlives it under its saved name.
       await tx.expense.updateMany({
         where: { subscriptionId: id, projectId: context.projectId },
         data: { subscriptionId: null, updatedById: context.userId },
@@ -222,6 +222,10 @@ export const deleteSubscription = createServerFn({ method: 'POST' })
       await tx.forecastLineItem.updateMany({
         where: { subscriptionId: id, projectId: context.projectId },
         data: { subscriptionId: null },
+      });
+      await tx.yearForecast.updateMany({
+        where: { subscriptionId: id, projectId: context.projectId },
+        data: { subscriptionId: null, updatedById: context.userId },
       });
       await tx.subscription.delete({ where: { id } });
     });

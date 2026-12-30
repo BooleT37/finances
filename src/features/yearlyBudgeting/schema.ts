@@ -13,3 +13,34 @@ export const newYearForecastSchema = z.object({
 });
 
 export type NewYearForecast = z.output<typeof newYearForecastSchema>;
+
+export const yearForecastSchema = newYearForecastSchema.extend({
+  id: z.number(),
+  isIncluded: z.boolean(),
+  comment: z.string(),
+});
+
+export type YearForecast = z.output<typeof yearForecastSchema>;
+
+export const upsertYearForecastSchema = z.object({
+  year: z.number(),
+  categoryId: z.number(),
+  subcategoryId: z.number().nullable(),
+  monthlySum: decimalCodec.optional(),
+  oneTimeSum: decimalCodec.optional(),
+  comment: z.string().optional(),
+});
+
+export type UpsertYearForecastInput = z.input<typeof upsertYearForecastSchema>;
+
+export const updateSubscriptionYearForecastSchema = z.object({
+  id: z.number(),
+  monthlySum: decimalCodec.optional(),
+  oneTimeSum: decimalCodec.optional(),
+  comment: z.string().optional(),
+  isIncluded: z.boolean().optional(),
+});
+
+export type UpdateSubscriptionYearForecastInput = z.input<
+  typeof updateSubscriptionYearForecastSchema
+>;
