@@ -149,7 +149,7 @@ test.describe('Transaction creation', () => {
       categoryId: seedData.categoryIds.зарплата,
     });
     // Income rows show a positive cost — no minus sign
-    await expect(row.getByText('€2000.00')).toBeVisible();
+    await expect(row.getByText('€2 000.00')).toBeVisible();
   });
 
   // Regression: after adding a transaction the sidebar used to reopen bound to
