@@ -89,9 +89,3 @@ Deleting a subscription leaves its line items behind as ordinary hand-written li
 ## Forecast vs Actual Visualization
 
 In both the transactions and forecasts views, we visualize the **diff between the forecast and the actual total transaction cost** for each category. This helps us see for which categories we're on track this month, and for which not
-
----
-
-## Temporary Notes
-
-- Month is currently a required field for a forecast. In future, we want to also support yearly forecasts in addition to monthly ones.

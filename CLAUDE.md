@@ -41,6 +41,7 @@ Each feature has a dedicated documentation file at `src/features/{feature}/{FEAT
 - [Transactions](src/features/transactions/TRANSACTIONS.md)
 - [Import](src/features/import/IMPORT.md)
 - [Budgeting](src/features/budgeting/BUDGETING.md)
+- [Yearly Budgeting](src/features/yearlyBudgeting/YEARLY_BUDGETING.md)
 - [Categories](src/features/categories/CATEGORIES.md)
 - [Sources](src/features/sources/SOURCES.md)
 - [Subscriptions](src/features/subscriptions/SUBSCRIPTIONS.md)
