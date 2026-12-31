@@ -135,6 +135,80 @@ test.describe('Yearly budgeting', () => {
     );
   });
 
+  test("starts a plan with last year's months and paid inactive subscriptions", async ({
+    page,
+    seedData,
+  }) => {
+    const { projectId, categoryIds, subcategoryIds, subscriptionIds } =
+      seedData;
+    await createMonthlySpending(
+      seedData,
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    );
+    const inMonth = (month: number) => ({
+      date: new Date(Date.UTC(LAST_YEAR, month, 5, 12)),
+      projectId,
+    });
+    const рынок = {
+      name: 'Рынок',
+      categoryId: categoryIds.продукты,
+      subcategoryId: subcategoryIds.рынок,
+    };
+    const кинопоиск = {
+      name: 'Кинопоиск',
+      cost: 180,
+      categoryId: categoryIds.развлечения,
+      subscriptionId: subscriptionIds.кинопоиск,
+    };
+    await testPrisma.expense.createMany({
+      data: [
+        { ...inMonth(2), ...рынок, cost: 40 },
+        { ...inMonth(6), ...рынок, cost: 60 },
+        { ...inMonth(0), ...кинопоиск },
+        { ...inMonth(1), ...кинопоиск },
+      ],
+    });
+    await openYearView(page);
+    await page
+      .getByRole('button', { name: `Начать планирование ${TODAY_YEAR}` })
+      .click();
+
+    await expandRow(getRow(page, 'Продукты'));
+    const рынокRow = getRow(page, 'Рынок');
+    await expect(getCell(рынокRow, 'lastYearAverage')).toHaveText('-€50.00');
+    await expect(getCell(рынокRow, 'lastYearMonths')).toHaveText('2');
+    await expect(getCell(рынокRow, 'plan-monthlySum')).toHaveText('-€50.00');
+    await expect(getCell(рынокRow, 'plan-months')).toHaveText('2');
+    await expect(getCell(рынокRow, 'plan-total')).toHaveText('-€100.00');
+
+    const quarterlyRow = getRow(page, 'Яндекс Плюс');
+    await expect(getCell(quarterlyRow, 'plan-monthlySum')).toHaveText(
+      '-€169.00',
+    );
+    await expect(getCell(quarterlyRow, 'plan-months')).toHaveText('4');
+
+    // The current price of the inactive subscription is out of the totals
+    const развлеченияRow = getRow(page, 'Развлечения');
+    await expandRow(развлеченияRow);
+    const inactiveRow = getRow(page, 'Кинопоиск');
+    const inactiveCheckbox = getCell(inactiveRow, 'plan-isIncluded').getByRole(
+      'checkbox',
+    );
+    await expect(getCell(inactiveRow, 'lastYearTotal')).toHaveText('-€360.00');
+    await expect(getCell(inactiveRow, 'lastYearMonths')).toHaveText('2');
+    await expect(getCell(inactiveRow, 'plan-monthlySum')).toHaveText(
+      '-€199.00',
+    );
+    await expect(inactiveCheckbox).not.toBeChecked();
+    await expect(getCell(развлеченияRow, 'plan-monthlySum')).toHaveText(
+      '-€115.99',
+    );
+    await inactiveCheckbox.click();
+    await expect(getCell(развлеченияRow, 'plan-monthlySum')).toHaveText(
+      '-€314.99',
+    );
+  });
+
   test('edits amounts, comments and subscriptions, then resets them', async ({
     page,
     seedData,
