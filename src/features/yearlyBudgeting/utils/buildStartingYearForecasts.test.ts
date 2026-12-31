@@ -177,21 +177,45 @@ describe('buildStartingYearForecasts', () => {
       expect(forecast.oneTimeSum.toNumber()).toBe(-36);
     });
 
-    it('plans neither an inactive subscription nor its payments', () => {
+    it('adds inactive subscriptions paid last year after the active ones, excluded', () => {
+      const forecasts = buildStartingYearForecasts(
+        [category],
+        [
+          makeSubscription({ id: 101, name: 'Амедиатека', active: false }),
+          makeSubscription({ id: 102, name: 'Нетфликс' }),
+        ],
+        everyMonth(-12, { subscriptionId: 101 }).slice(0, 2),
+      );
+      expect(
+        forecasts.map((f) => [
+          f.subscriptionName,
+          f.isIncluded,
+          f.monthlySum.toNumber(),
+          f.months,
+        ]),
+      ).toEqual([
+        ['Нетфликс', true, -12, 12],
+        ['Амедиатека', false, -12, 12],
+        [null, true, 0, 12],
+      ]);
+    });
+
+    it('skips an inactive subscription without payments last year', () => {
       const forecasts = buildStartingYearForecasts(
         [category],
         [makeSubscription({ id: 101, active: false })],
-        everyMonth(-12, { subscriptionId: 101 }),
+        everyMonth(-12, { subscriptionId: 102 }),
       );
-      expect(toSums(forecasts)).toEqual([
-        {
-          subcategoryId: null,
-          subscription: null,
-          monthlySum: 0,
-          months: 12,
-          oneTimeSum: 0,
-        },
-      ]);
+      expect(forecasts.map((f) => f.subscriptionName)).toEqual([null]);
+    });
+
+    it('skips an inactive subscription paid only in another category', () => {
+      const forecasts = buildStartingYearForecasts(
+        [category, makeCategory({ id: 2 })],
+        [makeSubscription({ id: 101, active: false })],
+        everyMonth(-12, { subscriptionId: 101, categoryId: 2 }),
+      );
+      expect(forecasts.map((f) => f.subscriptionName)).toEqual([null, null]);
     });
 
     it('keeps components of a split payment in the average', () => {

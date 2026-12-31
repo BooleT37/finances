@@ -13,13 +13,13 @@ export const newYearForecastSchema = z.object({
   monthlySum: decimalCodec,
   months: monthsSchema,
   oneTimeSum: decimalCodec,
+  isIncluded: z.boolean(),
 });
 
 export type NewYearForecast = z.output<typeof newYearForecastSchema>;
 
 export const yearForecastSchema = newYearForecastSchema.extend({
   id: z.number(),
-  isIncluded: z.boolean(),
   comment: z.string(),
 });
 

@@ -49,6 +49,7 @@ The plan starts with these values:
 
 - **Categories and subcategories** — the monthly figure and the number of months of the last year, without the subscription payments. A category without transactions gets zero for 12 months.
 - **Active subscriptions** — the current price, for as many months as it's paid in: 12 for monthly subscriptions, 4 for quarterly, 2 for half-yearly. A yearly subscription goes to `oneTimeSum`.
+- **Inactive subscriptions** — only the ones paid last year, with the same values as the active ones, but excluded from the plan. They are there to show what the last year's money was spent on.
 - **Savings** — zero, with the number of months of the last year. How much to save is decided once the rest of the plan is clear.
 
 The values are filled in once and saved. From then on the plan belongs to the user: new transactions, price changes and new subscriptions leave it as it is. Following the data would mean tracking which values were typed by hand and which were calculated, and that would overcomplicate both the logic and the usage.
@@ -59,7 +60,7 @@ Resetting replaces the whole plan with fresh starting values, including the comm
 
 ## Subscriptions in the Plan
 
-A subscription can be excluded from the plan (`isIncluded`) to see how much giving it up would save. An excluded subscription keeps its sums and only drops out of the totals, so it can be brought back at any time. The subscription itself stays active.
+A subscription can be excluded from the plan (`isIncluded`) to see how much giving it up would save. An excluded subscription keeps its sums and only drops out of the totals, so it can be brought back at any time. The subscription itself stays as it is.
 
 Its sums can also be edited, for example when we know the price will change.
 
