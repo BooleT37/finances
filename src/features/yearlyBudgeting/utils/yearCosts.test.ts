@@ -1,0 +1,69 @@
+import { makeComponent, makeTransaction } from '../testFactories';
+import { getYearCosts, getYearFigures } from './yearCosts';
+
+describe('getYearCosts', () => {
+  it('separates the components of a split payment from the rest of it', () => {
+    const costs = getYearCosts([
+      makeTransaction('2023-02-05', -50, {
+        subscriptionId: 101,
+        components: [makeComponent(-38, { categoryId: 2, subcategoryId: 20 })],
+      }),
+    ]);
+    expect(
+      costs.map(({ cost, date, ...rest }) => ({
+        cost: cost.toNumber(),
+        month: date.month(),
+        categoryId: rest.categoryId,
+        subcategoryId: rest.subcategoryId,
+        subscriptionId: rest.subscriptionId,
+      })),
+    ).toEqual([
+      {
+        cost: -12,
+        month: 1,
+        categoryId: 1,
+        subcategoryId: null,
+        subscriptionId: 101,
+      },
+      {
+        cost: -38,
+        month: 1,
+        categoryId: 2,
+        subcategoryId: 20,
+        subscriptionId: null,
+      },
+    ]);
+  });
+
+  it('leaves out a transaction that is fully split into components', () => {
+    const costs = getYearCosts([
+      makeTransaction('2023-01-05', -50, {
+        components: [makeComponent(-30), makeComponent(-20)],
+      }),
+    ]);
+    expect(costs.map(({ cost }) => cost.toNumber())).toEqual([-30, -20]);
+  });
+});
+
+describe('getYearFigures', () => {
+  const costs = getYearCosts([
+    makeTransaction('2023-01-05', -100),
+    makeTransaction('2023-02-05', -50),
+  ]);
+
+  it('averages over counted months, including those without costs', () => {
+    const { total, monthlyAverage } = getYearFigures(costs, [0, 1, 2]);
+    expect(total.toNumber()).toBe(-150);
+    expect(monthlyAverage.toNumber()).toBe(-50);
+  });
+
+  it('keeps months that are not counted in the total but not in the average', () => {
+    const { total, monthlyAverage } = getYearFigures(costs, [0]);
+    expect(total.toNumber()).toBe(-150);
+    expect(monthlyAverage.toNumber()).toBe(-100);
+  });
+
+  it('returns a zero average when no months are counted', () => {
+    expect(getYearFigures(costs, []).monthlyAverage.toNumber()).toBe(0);
+  });
+});

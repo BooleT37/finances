@@ -11,7 +11,7 @@ import { clamp } from 'ramda';
 import { type FocusEvent, type KeyboardEvent, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { YearFigures } from '~/features/yearlyBudgeting/utils/YearActuals';
+import type { YearFigures } from '~/features/yearlyBudgeting/utils/yearCosts';
 import { costToString } from '~/shared/utils/costToString';
 import { openCellForEditing } from '~/shared/utils/table/openCellForEditing';
 

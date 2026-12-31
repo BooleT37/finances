@@ -7,7 +7,7 @@ import {
   makeCategory,
   makeTransaction,
 } from '~/features/yearlyBudgeting/testFactories';
-import { YearActuals } from '~/features/yearlyBudgeting/utils/YearActuals';
+import { getYearCosts } from '~/features/yearlyBudgeting/utils/yearCosts';
 
 import {
   buildYearlyBudgetingRows,
@@ -54,7 +54,8 @@ const buildRows = (
   transactions: Transaction[] = [],
 ) =>
   buildYearlyBudgetingRows(categories, {
-    lastYearActuals: new YearActuals(transactions, categories, [0]),
+    lastYearCosts: getYearCosts(transactions),
+    countedMonths: [0],
     forecasts,
     names,
   });
@@ -150,15 +151,35 @@ describe('buildYearlyBudgetingRows', () => {
     expect(lastYearTotals).toEqual([-12, -80]);
   });
 
+  it('counts a subscription payment in the category it was made in', () => {
+    const [expenses] = buildRows(
+      [category, makeCategory({ id: 2, name: 'Подарки' })],
+      [netflix],
+      [
+        makeTransaction('2023-01-05', -12, { subscriptionId: 101 }),
+        makeTransaction('2023-01-06', -7, {
+          subscriptionId: 101,
+          categoryId: 2,
+        }),
+      ],
+    );
+    const [entertainment, gifts] = expenses.subRows ?? [];
+    expect(entertainment.subRows?.[0].lastYear.total.toNumber()).toBe(-12);
+    expect(gifts.lastYear.total.toNumber()).toBe(-7);
+    expect(expenses.lastYear.total.toNumber()).toBe(-19);
+  });
+
   it('keeps the row of a deleted subscription', () => {
     const [expenses] = buildRows(
       [category],
       [makeForecast(-100), { ...netflix, subscriptionId: null }],
+      [makeTransaction('2023-01-05', -12)],
     );
-    const row = expenses.subRows?.[0].subRows?.[0];
-    expect(row?.name).toBe('Нетфликс');
-    expect(row?.plan.monthlySum.toNumber()).toBe(-15);
-    expect(row?.lastYear.total.toNumber()).toBe(0);
+    const [subscription, other] = expenses.subRows?.[0].subRows ?? [];
+    expect(subscription.name).toBe('Нетфликс');
+    expect(subscription.plan.monthlySum.toNumber()).toBe(-15);
+    expect(subscription.lastYear.total.toNumber()).toBe(0);
+    expect(other.lastYear.total.toNumber()).toBe(-12);
   });
 
   it('leaves an unticked subscription out of the sums but keeps its price', () => {

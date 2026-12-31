@@ -11,9 +11,10 @@ import {
   getMissingMonths,
 } from '~/features/yearlyBudgeting/utils/finishedMonths';
 import {
-  YearActuals,
+  getYearCosts,
+  getYearFigures,
   type YearFigures,
-} from '~/features/yearlyBudgeting/utils/YearActuals';
+} from '~/features/yearlyBudgeting/utils/yearCosts';
 
 import {
   buildYearlyBudgetingRows,
@@ -55,14 +56,11 @@ export function useYearlyBudgetingRows(
     const sortedCategories = categories
       .filter((c) => c.type !== 'FROM_SAVINGS')
       .toSorted((a, b) => sortAllCategoriesById(a.id, b.id));
-    const lastYearActuals = new YearActuals(
-      lastYearTransactions,
-      sortedCategories,
-      getCountedMonths(lastYearTransactions, year - 1),
-    );
+    const countedMonths = getCountedMonths(lastYearTransactions, year - 1);
 
     const rows = buildYearlyBudgetingRows(sortedCategories, {
-      lastYearActuals,
+      lastYearCosts: getYearCosts(lastYearTransactions),
+      countedMonths,
       forecasts,
       names: {
         expenses: t('expenses'),
@@ -76,7 +74,10 @@ export function useYearlyBudgetingRows(
     return {
       rows,
       planTotal: forecasts.length > 0 ? sumPlans(rows) : undefined,
-      lastYearTotal: lastYearActuals.getTotal(),
+      lastYearTotal: getYearFigures(
+        rows.flatMap((row) => row.lastYearCosts),
+        countedMonths,
+      ),
       lastYearMissingMonths: getMissingMonths(lastYearTransactions, year - 1),
     };
   }, [

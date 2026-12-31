@@ -3,22 +3,12 @@ import Decimal from 'decimal.js';
 import type { Category } from '~/features/categories/schema';
 import type { Subscription } from '~/features/subscriptions/schema';
 import type { Transaction } from '~/features/transactions/schema';
-import { decimalSum } from '~/shared/utils/decimalMath';
 
 import type { NewYearForecast } from '../schema';
 import { getCountedMonths } from './finishedMonths';
-import { YearActuals } from './YearActuals';
+import { getYearCosts, getYearFigures } from './yearCosts';
 
 const ZERO = new Decimal(0);
-
-/** Components of a split payment stay, since they are not part of the subscription. */
-function removeSubscriptionCosts(transactions: Transaction[]): Transaction[] {
-  return transactions.map((tx) =>
-    tx.subscriptionId === null
-      ? tx
-      : { ...tx, cost: decimalSum(...tx.components.map((c) => c.cost)) },
-  );
-}
 
 function buildSubscriptionForecast(
   subscription: Subscription,
@@ -44,19 +34,22 @@ export function buildStartingYearForecasts(
   lastYear: number,
 ): NewYearForecast[] {
   const plannedCategories = categories.filter((c) => c.type !== 'FROM_SAVINGS');
-  const actuals = new YearActuals(
-    removeSubscriptionCosts(lastYearTransactions),
-    plannedCategories,
-    getCountedMonths(lastYearTransactions, lastYear),
+  const countedMonths = getCountedMonths(lastYearTransactions, lastYear);
+  const costsWithoutSubscriptions = getYearCosts(lastYearTransactions).filter(
+    (cost) => cost.subscriptionId === null,
   );
 
   return plannedCategories.flatMap((category) => {
     const subcategoryIds = [...category.subcategories.map((s) => s.id), null];
     const ownForecasts = subcategoryIds.map((subcategoryId) => {
-      const { monthlyAverage } =
-        category.subcategories.length > 0
-          ? actuals.getSubcategory(category.id, subcategoryId)
-          : actuals.getCategory(category.id);
+      const { monthlyAverage } = getYearFigures(
+        costsWithoutSubscriptions.filter(
+          (cost) =>
+            cost.categoryId === category.id &&
+            cost.subcategoryId === subcategoryId,
+        ),
+        countedMonths,
+      );
       return {
         categoryId: category.id,
         subcategoryId,

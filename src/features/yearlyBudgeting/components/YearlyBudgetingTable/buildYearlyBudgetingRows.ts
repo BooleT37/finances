@@ -2,10 +2,11 @@ import Decimal from 'decimal.js';
 
 import type { Category } from '~/features/categories/schema';
 import type { YearForecast } from '~/features/yearlyBudgeting/schema';
-import type {
-  YearActuals,
-  YearFigures,
-} from '~/features/yearlyBudgeting/utils/YearActuals';
+import {
+  getYearFigures,
+  type YearCost,
+  type YearFigures,
+} from '~/features/yearlyBudgeting/utils/yearCosts';
 import { decimalSum } from '~/shared/utils/decimalMath';
 
 export interface PlanFigures {
@@ -19,6 +20,8 @@ export interface YearlyBudgetingRow {
   id: string;
   name: string;
   icon: string | null;
+  /** What the figures of the last year are made of. */
+  lastYearCosts: YearCost[];
   lastYear: YearFigures;
   plan: PlanFigures;
   /** How many months the monthly sum is paid in. Missing on rows that sum up others. */
@@ -39,7 +42,9 @@ interface RowNames {
 }
 
 interface RowSources {
-  lastYearActuals: YearActuals;
+  lastYearCosts: YearCost[];
+  /** Months of the last year that averages are based on. */
+  countedMonths: number[];
   forecasts: YearForecast[];
   names: RowNames;
 }
@@ -71,33 +76,34 @@ export function sumPlans(rows: YearlyBudgetingRow[]): PlanFigures {
   };
 }
 
-function subtractFigures(from: YearFigures, figures: YearFigures[]) {
+function buildLastYear(
+  lastYearCosts: YearCost[],
+  { countedMonths }: RowSources,
+): Pick<YearlyBudgetingRow, 'lastYearCosts' | 'lastYear'> {
   return {
-    total: from.total.minus(decimalSum(...figures.map((f) => f.total))),
-    monthlyAverage: from.monthlyAverage.minus(
-      decimalSum(...figures.map((f) => f.monthlyAverage)),
-    ),
+    lastYearCosts,
+    lastYear: getYearFigures(lastYearCosts, countedMonths),
   };
 }
 
 function buildSubscriptionRow(
   forecast: YearForecast,
   name: string,
-  { lastYearActuals }: RowSources,
+  levelCosts: YearCost[],
+  sources: RowSources,
 ): YearlyBudgetingRow {
   const { id, categoryId, subcategoryId, subscriptionId } = forecast;
   return {
     id: `subscription-${id}`,
     name,
     icon: null,
-    lastYear:
-      subscriptionId === null
-        ? { total: ZERO, monthlyAverage: ZERO }
-        : lastYearActuals.getSubscription(
-            subscriptionId,
-            categoryId,
-            subcategoryId,
-          ),
+    ...buildLastYear(
+      levelCosts.filter(
+        (cost) =>
+          subscriptionId !== null && cost.subscriptionId === subscriptionId,
+      ),
+      sources,
+    ),
     plan: buildPlanFigures(
       forecast.monthlySum,
       forecast.months,
@@ -113,17 +119,20 @@ function buildSubscriptionRow(
 function buildLowestLevelRows(
   categoryId: number,
   subcategoryId: number | null,
-  lastYear: YearFigures,
   remainderName: string,
   sources: RowSources,
 ): YearlyBudgetingRow[] {
-  const forecasts = sources.forecasts.filter(
-    (f) => f.categoryId === categoryId && f.subcategoryId === subcategoryId,
-  );
+  const isOnThisLevel = (item: YearForecast | YearCost) =>
+    item.categoryId === categoryId && item.subcategoryId === subcategoryId;
+  const costs = sources.lastYearCosts.filter(isOnThisLevel);
+  const forecasts = sources.forecasts.filter(isOnThisLevel);
   const subscriptionRows = forecasts.flatMap((f) =>
     f.subscriptionName === null
       ? []
-      : [buildSubscriptionRow(f, f.subscriptionName, sources)],
+      : [buildSubscriptionRow(f, f.subscriptionName, costs, sources)],
+  );
+  const subscriptionCosts = new Set(
+    subscriptionRows.flatMap((row) => row.lastYearCosts),
   );
   const forecast = forecasts.find((f) => f.subscriptionName === null);
   const months = forecast?.months ?? 12;
@@ -134,9 +143,9 @@ function buildLowestLevelRows(
       id: `remainder-${categoryId}-${subcategoryId}`,
       name: remainderName,
       icon: null,
-      lastYear: subtractFigures(
-        lastYear,
-        subscriptionRows.map((row) => row.lastYear),
+      ...buildLastYear(
+        costs.filter((cost) => !subscriptionCosts.has(cost)),
+        sources,
       ),
       plan: buildPlanFigures(
         forecast?.monthlySum ?? ZERO,
@@ -150,13 +159,22 @@ function buildLowestLevelRows(
   ];
 }
 
-type RowHeader = Pick<YearlyBudgetingRow, 'id' | 'name' | 'icon' | 'lastYear'>;
+type RowHeader = Pick<YearlyBudgetingRow, 'id' | 'name' | 'icon'>;
 
 function buildSumRow(
   header: RowHeader,
   subRows: YearlyBudgetingRow[],
+  sources: RowSources,
 ): YearlyBudgetingRow {
-  return { ...header, plan: sumPlans(subRows), subRows };
+  return {
+    ...header,
+    ...buildLastYear(
+      subRows.flatMap((row) => row.lastYearCosts),
+      sources,
+    ),
+    plan: sumPlans(subRows),
+    subRows,
+  };
 }
 
 function buildRowWithSubscriptions(
@@ -168,58 +186,52 @@ function buildRowWithSubscriptions(
   const rows = buildLowestLevelRows(
     categoryId,
     subcategoryId,
-    header.lastYear,
     sources.names.other,
     sources,
   );
   return rows.length === 1
     ? { ...rows[0], ...header }
-    : buildSumRow(header, rows);
+    : buildSumRow(header, rows, sources);
 }
 
 function buildCategoryRow(
   category: Category,
   sources: RowSources,
 ): YearlyBudgetingRow {
-  const { lastYearActuals, names } = sources;
   const header = {
     id: `category-${category.id}`,
     name: category.name,
     icon: category.icon,
-    lastYear: lastYearActuals.getCategory(category.id),
   };
   if (category.subcategories.length === 0) {
     return buildRowWithSubscriptions(header, category.id, null, sources);
   }
-  return buildSumRow(header, [
-    ...category.subcategories.map((subcategory) =>
-      buildRowWithSubscriptions(
-        {
-          id: `subcategory-${subcategory.id}`,
-          name: subcategory.name,
-          icon: null,
-          lastYear: lastYearActuals.getSubcategory(category.id, subcategory.id),
-        },
-        category.id,
-        subcategory.id,
-        sources,
+  return buildSumRow(
+    header,
+    [
+      ...category.subcategories.map((subcategory) =>
+        buildRowWithSubscriptions(
+          {
+            id: `subcategory-${subcategory.id}`,
+            name: subcategory.name,
+            icon: null,
+          },
+          category.id,
+          subcategory.id,
+          sources,
+        ),
       ),
-    ),
-    ...buildLowestLevelRows(
-      category.id,
-      null,
-      lastYearActuals.getSubcategory(category.id, null),
-      names.rest,
-      sources,
-    ),
-  ]);
+      ...buildLowestLevelRows(category.id, null, sources.names.rest, sources),
+    ],
+    sources,
+  );
 }
 
 export function buildYearlyBudgetingRows(
   categories: Category[],
   sources: RowSources,
 ): YearlyBudgetingRow[] {
-  const { lastYearActuals, names } = sources;
+  const { names } = sources;
   const buildRows = (groupCategories: Category[]) =>
     groupCategories.map((category) => buildCategoryRow(category, sources));
 
@@ -229,29 +241,29 @@ export function buildYearlyBudgetingRows(
         id: 'expenses',
         name: names.expenses,
         icon: null,
-        lastYear: lastYearActuals.getTotalExpenses(),
       },
       buildRows(
         categories.filter((c) => !c.isIncome && c.type !== 'TO_SAVINGS'),
       ),
+      sources,
     ),
     buildSumRow(
       {
         id: 'savings',
         name: names.savings,
         icon: null,
-        lastYear: lastYearActuals.getTotalSavings(),
       },
       buildRows(categories.filter((c) => c.type === 'TO_SAVINGS')),
+      sources,
     ),
     buildSumRow(
       {
         id: 'income',
         name: names.income,
         icon: null,
-        lastYear: lastYearActuals.getTotalIncome(),
       },
       buildRows(categories.filter((c) => c.isIncome)),
+      sources,
     ),
   ];
 }
