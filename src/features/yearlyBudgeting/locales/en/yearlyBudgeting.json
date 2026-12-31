@@ -16,6 +16,11 @@
   "restSubcategory": "Rest",
   "savings": "To savings",
   "other": "Other",
+  "totalBreakdown": {
+    "transactions": "Transactions: {{count}}",
+    "categories": "Categories: {{count}}",
+    "noName": "[No name]"
+  },
   "start": {
     "button": "Start planning {{year}}",
     "error": "Could not fill in the plan",

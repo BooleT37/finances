@@ -20,6 +20,7 @@ import type {
   YearlyBudgetingRow,
 } from './buildYearlyBudgetingRows';
 import { IncludeSubscriptionCheckbox } from './IncludeSubscriptionCheckbox';
+import { LastYearGroupTotalCell, LastYearTotalCell } from './LastYearTotalCell';
 import type { useSaveYearForecast } from './useSaveYearForecast';
 
 const columnHelper = createMRTColumnHelper<YearlyBudgetingRow>();
@@ -227,9 +228,12 @@ export function useYearlyBudgetingTableColumns(
             id: 'lastYearTotal',
             header: t('columns.total'),
             enableEditing: false,
-            Cell: ({ row }) => (
-              <Text size="sm">{costToString(row.original.lastYear.total)}</Text>
-            ),
+            Cell: ({ row }) =>
+              row.depth === 0 ? (
+                <LastYearGroupTotalCell row={row.original} />
+              ) : (
+                <LastYearTotalCell row={row.original} />
+              ),
             Footer: () => <TotalFooter cost={lastYearTotal?.total} />,
             sortingFn: sortWithinGroups((row) => row.lastYear.total),
             sortDescFirst: true,

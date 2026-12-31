@@ -335,6 +335,57 @@ test.describe('Yearly budgeting', () => {
     ).toHaveText('-€15.99');
   });
 
+  test('lists what the totals of last year are made of', async ({
+    page,
+    seedData,
+  }) => {
+    const { projectId, categoryIds } = seedData;
+    await createMonthlySpending(
+      seedData,
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    );
+    await testPrisma.expense.create({
+      data: {
+        name: 'Поход в парк',
+        cost: 80,
+        date: new Date(Date.UTC(LAST_YEAR, 5, 10, 12)),
+        projectId,
+        categoryId: categoryIds.развлечения,
+        components: {
+          create: [
+            {
+              name: 'Мороженое',
+              cost: 30,
+              categoryId: categoryIds.продукты,
+            },
+          ],
+        },
+      },
+    });
+    await openYearView(page);
+
+    const popup = page.getByRole('dialog').filter({ hasText: 'Транзакции' });
+    await getCell(getRow(page, 'Развлечения'), 'lastYearTotal')
+      .getByText('-€1 394.00')
+      .hover();
+    await expect(popup).toContainText('Транзакции: 25');
+    // Equal costs go by date, the smaller ones are hidden
+    await expect(popup).toContainText(
+      /05\.01\.2023.*05\.02\.2023.*05\.12\.2023/s,
+    );
+    await expect(popup.getByText('Netflix')).toHaveCount(0);
+    await popup.getByRole('button', { name: 'Показать ещё 13' }).click();
+    await expect(popup.getByText('Netflix')).toHaveCount(12);
+    await expect(popup).toContainText('Поход в парк-€50.00');
+
+    await getCell(getRow(page, 'Расходы'), 'lastYearTotal')
+      .getByText('-€1 424.00')
+      .hover();
+    await expect(
+      page.getByRole('dialog').filter({ hasText: 'Категории' }),
+    ).toHaveText('Категории: 2Развлечения-€1 394.00Продукты-€30.00');
+  });
+
   test('expands and collapses all rows', async ({ page, seedData }) => {
     await createPlan(seedData);
     await openYearView(page);

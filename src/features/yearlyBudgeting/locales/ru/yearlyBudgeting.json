@@ -16,6 +16,11 @@
   "restSubcategory": "Остальное",
   "savings": "В сбережения",
   "other": "Другое",
+  "totalBreakdown": {
+    "transactions": "Транзакции: {{count}}",
+    "categories": "Категории: {{count}}",
+    "noName": "[Имя отсутствует]"
+  },
   "start": {
     "button": "Начать планирование {{year}}",
     "error": "Не удалось заполнить план",

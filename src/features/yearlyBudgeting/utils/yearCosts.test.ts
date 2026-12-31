@@ -3,6 +3,7 @@ import {
   averageOverCountedMonths,
   averageOverMonthsWithCosts,
   getYearCosts,
+  sortLargestFirst,
 } from './yearCosts';
 
 describe('getYearCosts', () => {
@@ -46,6 +47,23 @@ describe('getYearCosts', () => {
       }),
     ]);
     expect(costs.map(({ cost }) => cost.toNumber())).toEqual([-30, -20]);
+  });
+});
+
+describe('sortLargestFirst', () => {
+  it('sorts by size regardless of the sign, and equal costs by date', () => {
+    const costs = getYearCosts([
+      makeTransaction('2023-03-05', -12, { name: 'Март' }),
+      makeTransaction('2023-01-05', -12, { name: 'Январь' }),
+      makeTransaction('2023-06-05', 30, { name: 'Возврат' }),
+      makeTransaction('2023-02-05', -50, { name: 'Февраль' }),
+    ]);
+    expect(sortLargestFirst(costs).map(({ name }) => name)).toEqual([
+      'Февраль',
+      'Возврат',
+      'Январь',
+      'Март',
+    ]);
   });
 });
 

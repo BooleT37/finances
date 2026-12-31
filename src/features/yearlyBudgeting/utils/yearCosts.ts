@@ -7,6 +7,10 @@ import { decimalAverage, decimalSum } from '~/shared/utils/decimalMath';
 
 /** A transaction without its components, or one of the components. */
 export interface YearCost {
+  key: string;
+  name: string;
+  /** Name of the transaction a component belongs to. Missing on transactions. */
+  parentName: string | null;
   cost: Decimal;
   date: Dayjs;
   categoryId: number;
@@ -25,15 +29,28 @@ export interface YearFigures {
 export function getYearCosts(transactions: Transaction[]): YearCost[] {
   return transactions
     .flatMap(({ components, ...tx }) => [
-      { ...tx, cost: costWithoutComponents(tx.cost, components) },
+      {
+        ...tx,
+        key: `transaction-${tx.id}`,
+        parentName: null,
+        cost: costWithoutComponents(tx.cost, components),
+      },
       ...components.map((component) => ({
         ...component,
+        key: `component-${component.id}`,
+        parentName: tx.name,
         date: tx.date,
         subscriptionId: null,
       })),
     ])
     .filter(({ cost }) => !cost.isZero());
 }
+
+/** Equal costs go by date. */
+export const sortLargestFirst = (costs: YearCost[]) =>
+  costs.toSorted(
+    (a, b) => b.cost.abs().comparedTo(a.cost.abs()) || a.date.diff(b.date),
+  );
 
 const sumCosts = (costs: YearCost[]) =>
   decimalSum(...costs.map(({ cost }) => cost));
