@@ -7,6 +7,7 @@ import {
   type MRT_Row,
   type MRT_TableInstance,
 } from 'mantine-react-table-open';
+import { clamp } from 'ramda';
 import { type FocusEvent, type KeyboardEvent, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -122,6 +123,30 @@ function buildPlanColumns(
       header: t('columns.plan', { year }),
       columns: [
         buildEditableSumColumn('monthlySum', t('columns.perMonth')),
+        columnHelper.accessor((row) => row.months, {
+          id: 'plan-months',
+          header: t('columns.months'),
+          enableSorting: false,
+          enableEditing: isEditable,
+          size: 90,
+          mantineTableBodyCellProps: openOnClick,
+          mantineEditTextInputProps: ({ row, table }) => ({
+            type: 'number',
+            min: 1,
+            max: 12,
+            onBlur: (event) => {
+              const months = clamp(
+                1,
+                12,
+                Math.round(Number(event.target.value || 12)),
+              );
+              if (months !== row.original.months) {
+                saveForecast(row.original, { months });
+              }
+            },
+            onKeyDown: buildEditKeyHandler(table),
+          }),
+        }),
         buildEditableSumColumn('oneTimeSum', t('columns.oneTime')),
         buildSumColumn('total', t('columns.total')),
       ],

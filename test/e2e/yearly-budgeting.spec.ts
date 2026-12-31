@@ -8,6 +8,7 @@ import { expandRow, getRow } from './budgeting/budgeting.spec.utils';
 type YearlyColumn =
   | 'lastYearTotal'
   | 'plan-monthlySum'
+  | 'plan-months'
   | 'plan-oneTimeSum'
   | 'plan-total'
   | 'comment';
@@ -209,6 +210,41 @@ test.describe('Yearly budgeting', () => {
     );
     await expect(getCell(netflixRow, 'comment')).toHaveText('');
     await expect(netflixCheckbox).toBeChecked();
+  });
+
+  test('plans monthly amounts for a part of the year', async ({
+    page,
+    seedData,
+  }) => {
+    await createPlan(seedData);
+    await openYearView(page);
+
+    const развлеченияRow = getRow(page, 'Развлечения');
+    const netflixRow = getRow(page, 'Netflix');
+    const другоеRow = getRow(page, 'Другое');
+    await expandRow(развлеченияRow);
+    await expect(getCell(другоеRow, 'plan-months')).toHaveText('12');
+    await expect(getCell(развлеченияRow, 'plan-months')).toHaveText('');
+
+    await editCell(другоеRow, 'plan-months', '3');
+    await expect(getCell(другоеRow, 'plan-total')).toHaveText('-€300.00');
+    await editCell(netflixRow, 'plan-months', '11');
+    await expect(getCell(netflixRow, 'plan-total')).toHaveText('-€175.89');
+    await expect(getCell(развлеченияRow, 'plan-total')).toHaveText('-€475.89');
+    await expect(getCell(развлеченияRow, 'plan-monthlySum')).toHaveText(
+      '-€39.66',
+    );
+
+    await page.reload();
+    await expandRow(развлеченияRow);
+    await expect(getCell(другоеRow, 'plan-months')).toHaveText('3');
+    await expect(getCell(netflixRow, 'plan-months')).toHaveText('11');
+
+    // More than a year is cut to 12, and an empty value restores the default
+    await editCell(другоеRow, 'plan-months', '20');
+    await expect(getCell(другоеRow, 'plan-total')).toHaveText('-€1 200.00');
+    await editCell(netflixRow, 'plan-months', '');
+    await expect(getCell(netflixRow, 'plan-total')).toHaveText('-€191.88');
   });
 
   test('restores the old value when saving fails', async ({

@@ -34,6 +34,7 @@ function makeForecast(
     subscriptionId: null,
     subscriptionName: null,
     monthlySum: new Decimal(monthlySum),
+    months: 12,
     oneTimeSum: new Decimal(0),
     isIncluded: true,
     comment: '',
@@ -88,6 +89,28 @@ describe('buildYearlyBudgetingRows', () => {
     expect(expenses.plan.total.toNumber()).toBe(-1250);
   });
 
+  it('counts the monthly sum only for the planned number of months', () => {
+    const [expenses] = buildRows(
+      [category],
+      [makeForecast(-40, { months: 3, oneTimeSum: new Decimal(-50) })],
+    );
+    const row = expenses.subRows?.[0];
+    expect(row?.months).toBe(3);
+    expect(row?.plan.monthlySum.toNumber()).toBe(-40);
+    expect(row?.plan.total.toNumber()).toBe(-170);
+  });
+
+  it('averages the monthly sums of a group over the whole year', () => {
+    const [expenses] = buildRows(
+      [category],
+      [makeForecast(-40, { months: 3, oneTimeSum: new Decimal(-50) }), netflix],
+    );
+    expect(expenses.months).toBeUndefined();
+    expect(expenses.plan.monthlySum.toNumber()).toBe(-25);
+    expect(expenses.plan.oneTimeSum.toNumber()).toBe(-50);
+    expect(expenses.plan.total.toNumber()).toBe(-350);
+  });
+
   it('keeps a category without subscriptions as a single editable row', () => {
     const [expenses] = buildRows([category], [makeForecast(-100)]);
     const row = expenses.subRows?.[0];
@@ -99,6 +122,7 @@ describe('buildYearlyBudgetingRows', () => {
     const [expenses] = buildRows([category], []);
     const row = expenses.subRows?.[0];
     expect(row?.plan.total.toNumber()).toBe(0);
+    expect(row?.months).toBe(12);
     expect(row?.forecast).toBeUndefined();
     expect(row?.forecastKey).toEqual({ categoryId: 1, subcategoryId: null });
   });

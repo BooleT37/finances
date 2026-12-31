@@ -1,0 +1,6 @@
+BEGIN;
+
+-- AlterTable
+ALTER TABLE "YearForecast" ADD COLUMN "months" SMALLINT NOT NULL DEFAULT 12;
+
+COMMIT;

@@ -9,9 +9,9 @@ import type {
 import { decimalSum } from '~/shared/utils/decimalMath';
 
 export interface PlanFigures {
+  /** On rows that sum up others, the average over the whole year. */
   monthlySum: Decimal;
   oneTimeSum: Decimal;
-  /** The whole year: twelve monthly sums and the one-time sum. */
   total: Decimal;
 }
 
@@ -21,6 +21,8 @@ export interface YearlyBudgetingRow {
   icon: string | null;
   lastYear: YearFigures;
   plan: PlanFigures;
+  /** How many months the monthly sum is paid in. Missing on rows that sum up others. */
+  months?: number;
   /** Missing on rows that sum up others, and in categories added after the plan was started. */
   forecast?: YearForecast;
   /** What the row's plan is saved under. Missing on rows that sum up others. */
@@ -46,12 +48,13 @@ const ZERO = new Decimal(0);
 
 function buildPlanFigures(
   monthlySum: Decimal,
+  months: number,
   oneTimeSum: Decimal,
 ): PlanFigures {
   return {
     monthlySum,
     oneTimeSum,
-    total: monthlySum.times(12).plus(oneTimeSum),
+    total: monthlySum.times(months).plus(oneTimeSum),
   };
 }
 
@@ -59,10 +62,13 @@ export function sumPlans(rows: YearlyBudgetingRow[]): PlanFigures {
   const plans = rows
     .filter((row) => row.forecast?.isIncluded !== false)
     .map((row) => row.plan);
-  return buildPlanFigures(
-    decimalSum(...plans.map((plan) => plan.monthlySum)),
-    decimalSum(...plans.map((plan) => plan.oneTimeSum)),
-  );
+  const oneTimeSum = decimalSum(...plans.map((plan) => plan.oneTimeSum));
+  const total = decimalSum(...plans.map((plan) => plan.total));
+  return {
+    monthlySum: total.minus(oneTimeSum).dividedBy(12),
+    oneTimeSum,
+    total,
+  };
 }
 
 function subtractFigures(from: YearFigures, figures: YearFigures[]) {
@@ -92,7 +98,12 @@ function buildSubscriptionRow(
             categoryId,
             subcategoryId,
           ),
-    plan: buildPlanFigures(forecast.monthlySum, forecast.oneTimeSum),
+    plan: buildPlanFigures(
+      forecast.monthlySum,
+      forecast.months,
+      forecast.oneTimeSum,
+    ),
+    months: forecast.months,
     forecast,
     forecastKey: { categoryId, subcategoryId },
   };
@@ -115,6 +126,7 @@ function buildLowestLevelRows(
       : [buildSubscriptionRow(f, f.subscriptionName, sources)],
   );
   const forecast = forecasts.find((f) => f.subscriptionName === null);
+  const months = forecast?.months ?? 12;
 
   return [
     ...subscriptionRows,
@@ -128,8 +140,10 @@ function buildLowestLevelRows(
       ),
       plan: buildPlanFigures(
         forecast?.monthlySum ?? ZERO,
+        months,
         forecast?.oneTimeSum ?? ZERO,
       ),
+      months,
       forecast,
       forecastKey: { categoryId, subcategoryId },
     },

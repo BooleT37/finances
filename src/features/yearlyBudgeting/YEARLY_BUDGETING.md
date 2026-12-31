@@ -19,12 +19,11 @@ Transactions with a `FROM_SAVINGS` category are left out, the same way they are 
 
 ## Plan Figures
 
-Each planned row has two sums:
+Each planned row forecast is calculated as "price per month" * "# of months" + "one time sum". All 3 of these values are editable.
 
-- **`monthlySum`** — what we expect every month.
-- **`oneTimeSum`** — what we expect once in the year, like a tax return or a yearly subscription.
+Usually we want to calculate the total by putting in (approx.) a monthly cost and multiplying it by 12 months. But sometimes we have things that happen almost every month. E.g. we put off savings every month but December. We can also use it for things that happen a few times a year, like a haircut. It says how many months there are, but not which ones: the year isn't split into months, so we don't overcomplicate the planning.
 
-The total for the year is `monthlySum × 12 + oneTimeSum`. It's calculated every time it's needed. The year isn't split into months, so we don't overcomplicate the planning.
+"One time sum" is what we expect once in the year, like a tax return or a yearly subscription.
 
 Both sums are stored as **absolute values**, and the sign is applied on read via `adaptCost`, the same way it works for monthly forecasts.
 
@@ -35,7 +34,7 @@ Only the lowest level is stored. A year forecast is one of two kinds:
 1. A subscription, with `subscriptionName` set.
 2. Everything else in a category or subcategory. `subcategoryId` is `null` for a category without subcategories, and for the rest subcategory.
 
-Categories with subcategories, subcategories with subscriptions, the groups (expenses, savings, income) and the grand total are sums of the rows below them, so they can't be edited directly.
+Categories with subcategories, subcategories with subscriptions, the groups (expenses, savings, income) and the grand total are sums of the rows below them, so they can't be edited directly. Their monthly sum is an average over the whole year: a €40 haircut planned for 3 months adds €10 a month to its group. This way it can be compared with the average of the last year, and the rows with a different number of months can still be added up.
 
 A category created after the plan was started has no row yet. It counts as zero, and its row is created on the first edit.
 
@@ -69,3 +68,9 @@ If only a part of a payment belongs to the subscription and the rest is split in
 
 - Deleting a subscription keeps its row in the plan. The reference is cleared, and the row lives on under the `subscriptionName` it was saved with, still editable.
 - Deleting a category or subcategory deletes its rows.
+
+## Out of scope
+
+- The whole "cost per month" * No of months + one time payment still doesn't let us model all the use cases. There's rarely only one thing we want to plan in the category over the year, so "one time payment" will most often be a sum of several things. Also, we can only model "this purchase only happens N times per year" if it's the only thing in the category or subcategory. For example, it only works for haircuts as long as we only track haircuts of one person. Or, if we want to track expensive health supplements, which we buy several times per year we have to add them up separately and put only the total sum into "one time payment". There are also no comments for separate fields. For all of these the formulas and composite budgeting, that we have in the monthly budgets, fits much better. But we scoped it out to save time
+
+- We can say if some monthly payments will happen less than 12 months a year, but we can't say which months it will be. This is done of course for simplicity, but also for flexibility. If we expect a haircut to happen 3 times a year, we don't always know which months it will happen. And most of the things we do know the months for are easier modeled with subscriptions anyway.

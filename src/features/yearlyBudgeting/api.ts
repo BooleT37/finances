@@ -155,6 +155,7 @@ export const upsertYearForecast = createServerFn({ method: 'POST' })
     };
     const values = {
       monthlySum: data.monthlySum?.abs(),
+      months: data.months,
       oneTimeSum: data.oneTimeSum?.abs(),
       comment: data.comment,
       updatedById: context.userId,
@@ -200,6 +201,7 @@ export const updateSubscriptionYearForecast = createServerFn({ method: 'POST' })
       where: { id: data.id },
       data: {
         monthlySum: data.monthlySum?.abs(),
+        months: data.months,
         oneTimeSum: data.oneTimeSum?.abs(),
         comment: data.comment,
         isIncluded: data.isIncluded,

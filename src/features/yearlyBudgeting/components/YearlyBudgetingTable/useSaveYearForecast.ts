@@ -12,6 +12,7 @@ import type { YearlyBudgetingRow } from './buildYearlyBudgetingRows';
 
 export interface YearForecastChanges {
   monthlySum?: string;
+  months?: number;
   oneTimeSum?: string;
   comment?: string;
 }
