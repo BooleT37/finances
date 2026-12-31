@@ -1,4 +1,4 @@
-import { Group, Stack, Text } from '@mantine/core';
+import { Group, Text } from '@mantine/core';
 import { IconRepeat } from '@tabler/icons-react';
 import { useAtomValue } from 'jotai';
 import {
@@ -15,7 +15,6 @@ import { useTableLocalization } from '~/shared/hooks/useTableLocalization';
 import { selectedYearAtom } from '~/stores/month';
 
 import type { YearlyBudgetingRow } from './buildYearlyBudgetingRows';
-import { StartPlanningButton } from './StartPlanningButton';
 import { useSaveYearForecast } from './useSaveYearForecast';
 import { useYearlyBudgetingRows } from './useYearlyBudgetingRows';
 import { useYearlyBudgetingTableColumns } from './useYearlyBudgetingTableColumns';
@@ -42,6 +41,7 @@ export function YearlyBudgetingTable() {
     year,
     data?.lastYearTotal,
     data?.planTotal,
+    data?.lastYearMissingMonths,
     useSaveYearForecast(year),
   );
   const localization = useTableLocalization();
@@ -75,10 +75,9 @@ export function YearlyBudgetingTable() {
     },
     mantineTableContainerProps: {
       style: {
-        // subtract the button with the gap below it, and 2px for the MRT Paper's
-        // 1px top + 1px bottom border
+        // subtract 2px for the MRT Paper's 1px top + 1px bottom border
         maxHeight:
-          'calc(100dvh - var(--app-shell-header-height) - var(--app-shell-padding) * 2 - 36px - var(--mantine-spacing-sm) - 2px)',
+          'calc(100dvh - var(--app-shell-header-height) - var(--app-shell-padding) * 2 - 2px)',
       },
     },
     // The column group has no footer, but MRT still renders an empty row for it
@@ -156,16 +155,5 @@ export function YearlyBudgetingTable() {
     }),
   });
 
-  return (
-    <Stack gap="sm">
-      {data && (
-        <StartPlanningButton
-          year={year}
-          isPlanStarted={data.planTotal !== undefined}
-          lastYearMissingMonths={data.lastYearMissingMonths}
-        />
-      )}
-      <MantineReactTable table={table} />
-    </Stack>
-  );
+  return <MantineReactTable table={table} />;
 }

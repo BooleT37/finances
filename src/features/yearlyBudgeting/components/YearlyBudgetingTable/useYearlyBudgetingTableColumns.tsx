@@ -1,4 +1,4 @@
-import { Text, VisuallyHidden } from '@mantine/core';
+import { Box, Group, Text, VisuallyHidden } from '@mantine/core';
 import Decimal from 'decimal.js';
 import type { TFunction } from 'i18next';
 import {
@@ -8,7 +8,12 @@ import {
   type MRT_TableInstance,
 } from 'mantine-react-table-open';
 import { clamp } from 'ramda';
-import { type FocusEvent, type KeyboardEvent, useMemo } from 'react';
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useMemo,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { YearFigures } from '~/features/yearlyBudgeting/utils/yearCosts';
@@ -21,6 +26,7 @@ import type {
 } from './buildYearlyBudgetingRows';
 import { IncludeSubscriptionCheckbox } from './IncludeSubscriptionCheckbox';
 import { LastYearGroupTotalCell, LastYearTotalCell } from './LastYearTotalCell';
+import { ResetPlanButton, StartPlanButton } from './PlanButtons';
 import type { useSaveYearForecast } from './useSaveYearForecast';
 
 const columnHelper = createMRTColumnHelper<YearlyBudgetingRow>();
@@ -39,6 +45,24 @@ function TotalFooter({ cost }: { cost: Decimal | undefined }) {
     <Text size="sm" fw={600}>
       {cost && costToString(cost)}
     </Text>
+  );
+}
+
+function GroupHeaderWithButton({
+  title,
+  button,
+}: {
+  title: string;
+  button: ReactNode;
+}) {
+  return (
+    <Group gap="xs" wrap="nowrap">
+      <Box flex={1} />
+      {title}
+      <Group flex={1} justify="flex-end">
+        {button}
+      </Group>
+    </Group>
   );
 }
 
@@ -78,6 +102,7 @@ function buildPlanColumns(
   t: TFunction<'yearlyBudgeting'>,
   year: number,
   planTotal: PlanFigures,
+  lastYearMissingMonths: number[],
   saveForecast: SaveForecast,
 ) {
   const buildSumColumn = (figure: keyof PlanFigures, header: string) =>
@@ -123,6 +148,19 @@ function buildPlanColumns(
     columnHelper.group({
       id: 'plan',
       header: t('columns.plan', { year }),
+      mantineTableHeadCellProps: {
+        children: (
+          <GroupHeaderWithButton
+            title={t('columns.plan', { year })}
+            button={
+              <ResetPlanButton
+                year={year}
+                lastYearMissingMonths={lastYearMissingMonths}
+              />
+            }
+          />
+        ),
+      },
       columns: [
         columnHelper.display({
           id: 'plan-isIncluded',
@@ -193,6 +231,7 @@ export function useYearlyBudgetingTableColumns(
   year: number,
   lastYearTotal: YearFigures | undefined,
   planTotal: PlanFigures | undefined,
+  lastYearMissingMonths: number[] | undefined,
   saveForecast: SaveForecast,
 ) {
   const { t } = useTranslation('yearlyBudgeting');
@@ -202,6 +241,20 @@ export function useYearlyBudgetingTableColumns(
       columnHelper.group({
         id: 'lastYear',
         header: t('columns.actual', { year: year - 1 }),
+        mantineTableHeadCellProps: {
+          children:
+            lastYearMissingMonths && !planTotal ? (
+              <GroupHeaderWithButton
+                title={t('columns.actual', { year: year - 1 })}
+                button={
+                  <StartPlanButton
+                    year={year}
+                    lastYearMissingMonths={lastYearMissingMonths}
+                  />
+                }
+              />
+            ) : undefined,
+        },
         columns: [
           columnHelper.accessor((row) => row.lastYear.monthlyAverage, {
             id: 'lastYearAverage',
@@ -241,8 +294,16 @@ export function useYearlyBudgetingTableColumns(
           }),
         ],
       }),
-      ...(planTotal ? buildPlanColumns(t, year, planTotal, saveForecast) : []),
+      ...(planTotal && lastYearMissingMonths
+        ? buildPlanColumns(
+            t,
+            year,
+            planTotal,
+            lastYearMissingMonths,
+            saveForecast,
+          )
+        : []),
     ],
-    [t, year, lastYearTotal, planTotal, saveForecast],
+    [t, year, lastYearTotal, planTotal, lastYearMissingMonths, saveForecast],
   );
 }

@@ -91,9 +91,9 @@ test.describe('Yearly budgeting', () => {
     await createMonthlySpending(seedData, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     await openYearView(page);
 
-    const startButton = page.getByRole('button', {
-      name: `Начать планирование ${TODAY_YEAR}`,
-    });
+    const startButton = page
+      .getByRole('columnheader', { name: `Факт ${LAST_YEAR}` })
+      .getByRole('button', { name: `Начать планирование ${TODAY_YEAR}` });
     const развлеченияRow = getRow(page, 'Развлечения');
     await expect(startButton).toBeDisabled();
     await expect(page.getByText('Пока не хватает')).toHaveCount(0);
@@ -113,6 +113,8 @@ test.describe('Yearly budgeting', () => {
     await createMonthlySpending(seedData, [11]);
     await page.reload();
     await startButton.click();
+
+    await expect(startButton).toHaveCount(0);
 
     // Average without the subscription payments (100) + current price (15.99)
     await expect(getCell(развлеченияRow, 'plan-monthlySum')).toHaveText(
@@ -302,7 +304,9 @@ test.describe('Yearly budgeting', () => {
     });
     expect(edited.updatedById).toBe(seedData.userId);
 
-    const resetButton = page.getByRole('button', { name: 'Сбросить данные' });
+    const resetButton = page
+      .getByRole('columnheader', { name: `План ${TODAY_YEAR}` })
+      .getByRole('button', { name: 'Сбросить данные' });
     const dialog = page.getByRole('dialog');
     await resetButton.click();
     await dialog.getByRole('button', { name: 'Отмена' }).click();
