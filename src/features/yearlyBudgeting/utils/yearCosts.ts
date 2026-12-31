@@ -16,9 +16,10 @@ export interface YearCost {
 }
 
 export interface YearFigures {
-  /** Everything in the year, including months that aren't counted. */
   total: Decimal;
   monthlyAverage: Decimal;
+  /** How many months have costs. Missing on rows that sum up others. */
+  months?: number;
 }
 
 export function getYearCosts(transactions: Transaction[]): YearCost[] {
@@ -34,21 +35,36 @@ export function getYearCosts(transactions: Transaction[]): YearCost[] {
     .filter(({ cost }) => !cost.isZero());
 }
 
+const sumCosts = (costs: YearCost[]) =>
+  decimalSum(...costs.map(({ cost }) => cost));
+
+export function averageOverMonthsWithCosts(costs: YearCost[]): YearFigures {
+  const costsByMonth = Object.values(
+    Object.groupBy(costs, ({ date }) => date.month()),
+  );
+  return {
+    total: sumCosts(costs),
+    monthlyAverage: decimalAverage(
+      ...costsByMonth.map((monthCosts = []) => sumCosts(monthCosts)),
+    ),
+    months: costsByMonth.length,
+  };
+}
+
 /**
- * The average is taken over `countedMonths`, including the ones without costs,
- * so that the averages of categories add up to the average of their group.
+ * For rows that sum up others. All of them are averaged over the same months,
+ * so that they can be compared and added up. The total also includes months
+ * that aren't counted.
  */
-export function getYearFigures(
+export function averageOverCountedMonths(
   costs: YearCost[],
   countedMonths: number[],
 ): YearFigures {
-  const getSum = (items: YearCost[]) =>
-    decimalSum(...items.map(({ cost }) => cost));
   return {
-    total: getSum(costs),
+    total: sumCosts(costs),
     monthlyAverage: decimalAverage(
       ...countedMonths.map((month) =>
-        getSum(costs.filter(({ date }) => date.month() === month)),
+        sumCosts(costs.filter(({ date }) => date.month() === month)),
       ),
     ),
   };

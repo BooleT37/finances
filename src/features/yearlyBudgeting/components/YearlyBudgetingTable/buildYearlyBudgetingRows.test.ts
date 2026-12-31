@@ -1,4 +1,5 @@
 import Decimal from 'decimal.js';
+import { range } from 'ramda';
 
 import type { Category } from '~/features/categories/schema';
 import type { Transaction } from '~/features/transactions/schema';
@@ -55,7 +56,7 @@ const buildRows = (
 ) =>
   buildYearlyBudgetingRows(categories, {
     lastYearCosts: getYearCosts(transactions),
-    countedMonths: [0],
+    countedMonths: range(0, 12),
     forecasts,
     names,
   });
@@ -167,6 +168,28 @@ describe('buildYearlyBudgetingRows', () => {
     expect(entertainment.subRows?.[0].lastYear.total.toNumber()).toBe(-12);
     expect(gifts.lastYear.total.toNumber()).toBe(-7);
     expect(expenses.lastYear.total.toNumber()).toBe(-19);
+  });
+
+  it('averages last year over own months on single rows and over the year on their sum', () => {
+    const [expenses] = buildRows(
+      [category],
+      [makeForecast(-100), netflix],
+      [
+        makeTransaction('2023-10-05', -12, { subscriptionId: 101 }),
+        makeTransaction('2023-11-05', -12, { subscriptionId: 101 }),
+        makeTransaction('2023-01-06', -60),
+      ],
+    );
+    const row = expenses.subRows?.[0];
+    const getLastYear = ({ lastYear }: YearlyBudgetingRow) => [
+      lastYear.monthlyAverage.toNumber(),
+      lastYear.months,
+    ];
+    expect(row?.subRows?.map(getLastYear)).toEqual([
+      [-12, 2],
+      [-60, 1],
+    ]);
+    expect(row && getLastYear(row)).toEqual([-7, undefined]);
   });
 
   it('keeps the row of a deleted subscription', () => {

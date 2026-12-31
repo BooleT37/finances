@@ -1,5 +1,9 @@
 import { makeComponent, makeTransaction } from '../testFactories';
-import { getYearCosts, getYearFigures } from './yearCosts';
+import {
+  averageOverCountedMonths,
+  averageOverMonthsWithCosts,
+  getYearCosts,
+} from './yearCosts';
 
 describe('getYearCosts', () => {
   it('separates the components of a split payment from the rest of it', () => {
@@ -45,25 +49,52 @@ describe('getYearCosts', () => {
   });
 });
 
-describe('getYearFigures', () => {
+describe('averageOverCountedMonths', () => {
   const costs = getYearCosts([
     makeTransaction('2023-01-05', -100),
     makeTransaction('2023-02-05', -50),
   ]);
 
   it('averages over counted months, including those without costs', () => {
-    const { total, monthlyAverage } = getYearFigures(costs, [0, 1, 2]);
+    const { total, monthlyAverage } = averageOverCountedMonths(
+      costs,
+      [0, 1, 2],
+    );
     expect(total.toNumber()).toBe(-150);
     expect(monthlyAverage.toNumber()).toBe(-50);
   });
 
   it('keeps months that are not counted in the total but not in the average', () => {
-    const { total, monthlyAverage } = getYearFigures(costs, [0]);
+    const { total, monthlyAverage } = averageOverCountedMonths(costs, [0]);
     expect(total.toNumber()).toBe(-150);
     expect(monthlyAverage.toNumber()).toBe(-100);
   });
 
   it('returns a zero average when no months are counted', () => {
-    expect(getYearFigures(costs, []).monthlyAverage.toNumber()).toBe(0);
+    expect(averageOverCountedMonths(costs, []).monthlyAverage.toNumber()).toBe(
+      0,
+    );
+  });
+});
+
+describe('averageOverMonthsWithCosts', () => {
+  it('averages only over months with costs, counting each month once', () => {
+    const { total, monthlyAverage, months } = averageOverMonthsWithCosts(
+      getYearCosts([
+        makeTransaction('2023-01-05', -30),
+        makeTransaction('2023-01-20', -10),
+        makeTransaction('2023-07-05', -20),
+      ]),
+    );
+    expect(total.toNumber()).toBe(-60);
+    expect(monthlyAverage.toNumber()).toBe(-30);
+    expect(months).toBe(2);
+  });
+
+  it('returns zeros without costs', () => {
+    const { total, monthlyAverage, months } = averageOverMonthsWithCosts([]);
+    expect(total.toNumber()).toBe(0);
+    expect(monthlyAverage.toNumber()).toBe(0);
+    expect(months).toBe(0);
   });
 });

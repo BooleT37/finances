@@ -10,10 +10,13 @@ The yearly plan consists of year forecasts (`YearForecast`). "Last year" always 
 
 ## Actuals of the Last Year
 
-Each category, subcategory and subscription has two actual figures:
+Each category, subcategory and subscription has three actual figures:
 
 - **Total** — all transactions of the year.
-- **Average per month** — based only on the months that are over and have at least one transaction in the project. A month without spending in one category still counts as zero for it, so the averages of the categories add up to the average of their group.
+- **# of months** — the months with at least one transaction in this row. A transaction that is fully split into components counts only through its components.
+- **Per month** — the total divided by "# of months". This way a subscription that started in October, or clothes that we buy every other month, show what we really pay at a time.
+
+Rows that sum up others have no "# of months". Their monthly figure is an average over all months that are over and have at least one transaction in the project. The rows inside can have a different number of months, so their monthly figures can't simply be added up.
 
 Transactions with a `FROM_SAVINGS` category are left out, the same way they are left out of all other totals in the app.
 

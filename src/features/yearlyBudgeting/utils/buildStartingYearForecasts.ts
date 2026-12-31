@@ -6,7 +6,7 @@ import type { Transaction } from '~/features/transactions/schema';
 
 import type { NewYearForecast } from '../schema';
 import { getCountedMonths } from './finishedMonths';
-import { getYearCosts, getYearFigures } from './yearCosts';
+import { averageOverCountedMonths, getYearCosts } from './yearCosts';
 
 const ZERO = new Decimal(0);
 
@@ -42,7 +42,7 @@ export function buildStartingYearForecasts(
   return plannedCategories.flatMap((category) => {
     const subcategoryIds = [...category.subcategories.map((s) => s.id), null];
     const ownForecasts = subcategoryIds.map((subcategoryId) => {
-      const { monthlyAverage } = getYearFigures(
+      const { monthlyAverage } = averageOverCountedMonths(
         costsWithoutSubscriptions.filter(
           (cost) =>
             cost.categoryId === category.id &&

@@ -2,7 +2,6 @@
   "columns": {
     "name": "Категория",
     "actual": "Факт {{year}}",
-    "averagePerMonth": "В среднем за месяц",
     "total": "Всего",
     "plan": "План {{year}}",
     "perMonth": "В месяц",

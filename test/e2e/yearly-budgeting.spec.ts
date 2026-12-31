@@ -6,6 +6,8 @@ import { expect, type SeedData, test } from './fixtures';
 import { expandRow, getRow } from './budgeting/budgeting.spec.utils';
 
 type YearlyColumn =
+  | 'lastYearAverage'
+  | 'lastYearMonths'
   | 'lastYearTotal'
   | 'plan-monthlySum'
   | 'plan-months'
@@ -100,6 +102,10 @@ test.describe('Yearly budgeting', () => {
     );
     await expect(getCell(развлеченияRow, 'lastYearTotal')).toHaveText(
       '-€1 232.00',
+    );
+    await expect(getCell(развлеченияRow, 'lastYearMonths')).toHaveText('11');
+    await expect(getCell(развлеченияRow, 'lastYearAverage')).toHaveText(
+      '-€112.00',
     );
     await expect(getCell(развлеченияRow, 'plan-total')).toHaveCount(0);
 

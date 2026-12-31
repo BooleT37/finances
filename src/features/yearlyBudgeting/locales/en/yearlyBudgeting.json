@@ -2,7 +2,6 @@
   "columns": {
     "name": "Name",
     "actual": "Actual {{year}}",
-    "averagePerMonth": "Avg per month",
     "total": "Total",
     "plan": "Plan {{year}}",
     "perMonth": "Per month",

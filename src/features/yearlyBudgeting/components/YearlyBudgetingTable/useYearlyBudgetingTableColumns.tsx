@@ -186,7 +186,7 @@ export function useYearlyBudgetingTableColumns(
         columns: [
           columnHelper.accessor((row) => row.lastYear.monthlyAverage, {
             id: 'lastYearAverage',
-            header: t('columns.averagePerMonth'),
+            header: t('columns.perMonth'),
             enableEditing: false,
             Cell: ({ row }) => (
               <Text size="sm">
@@ -196,7 +196,14 @@ export function useYearlyBudgetingTableColumns(
             Footer: () => <TotalFooter cost={lastYearTotal?.monthlyAverage} />,
             sortingFn: sortWithinGroups((row) => row.lastYear.monthlyAverage),
             sortDescFirst: true,
-            size: 170,
+            size: 110,
+          }),
+          columnHelper.accessor((row) => row.lastYear.months, {
+            id: 'lastYearMonths',
+            header: t('columns.months'),
+            enableSorting: false,
+            enableEditing: false,
+            size: 90,
           }),
           columnHelper.accessor((row) => row.lastYear.total, {
             id: 'lastYearTotal',

@@ -11,8 +11,8 @@ import {
   getMissingMonths,
 } from '~/features/yearlyBudgeting/utils/finishedMonths';
 import {
+  averageOverCountedMonths,
   getYearCosts,
-  getYearFigures,
   type YearFigures,
 } from '~/features/yearlyBudgeting/utils/yearCosts';
 
@@ -74,7 +74,7 @@ export function useYearlyBudgetingRows(
     return {
       rows,
       planTotal: forecasts.length > 0 ? sumPlans(rows) : undefined,
-      lastYearTotal: getYearFigures(
+      lastYearTotal: averageOverCountedMonths(
         rows.flatMap((row) => row.lastYearCosts),
         countedMonths,
       ),
