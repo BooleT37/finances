@@ -93,7 +93,11 @@ test.describe('Yearly budgeting', () => {
     });
     const развлеченияRow = getRow(page, 'Развлечения');
     await expect(startButton).toBeDisabled();
-    await expect(page.getByText('Пока не хватает: декабрь')).toBeVisible();
+    await expect(page.getByText('Пока не хватает')).toHaveCount(0);
+    await startButton.hover();
+    await expect(page.getByRole('tooltip')).toContainText(
+      'Пока не хватает: декабрь',
+    );
     await expect(getCell(развлеченияRow, 'lastYearTotal')).toHaveText(
       '-€1 232.00',
     );

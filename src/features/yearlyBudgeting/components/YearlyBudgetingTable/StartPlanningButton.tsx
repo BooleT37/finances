@@ -1,4 +1,4 @@
-import { Button, Group, Text } from '@mantine/core';
+import { Box, Button, Tooltip } from '@mantine/core';
 import { openConfirmModal } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -40,30 +40,32 @@ export function StartPlanningButton({
     });
 
   return (
-    <Group gap="sm">
-      <Button
-        variant={isPlanStarted ? 'default' : 'filled'}
-        disabled={lastYearMissingMonths.length > 0}
-        loading={isPending}
-        onClick={isPlanStarted ? confirmReset : start}
-      >
-        {isPlanStarted ? t('reset.button') : t('start.button', { year })}
-      </Button>
-      {lastYearMissingMonths.length > 0 && (
-        <Text size="sm" c="dimmed">
-          {t('start.missingMonths', {
-            lastYear: year - 1,
-            months: lastYearMissingMonths
-              .map((month) =>
-                getToday()
-                  .month(month)
-                  .locale(i18n.language)
-                  .format(MONTH_NAME_FORMAT),
-              )
-              .join(', '),
-          })}
-        </Text>
-      )}
-    </Group>
+    <Tooltip
+      disabled={lastYearMissingMonths.length === 0}
+      multiline
+      maw={360}
+      label={t('start.missingMonths', {
+        lastYear: year - 1,
+        months: lastYearMissingMonths
+          .map((month) =>
+            getToday()
+              .month(month)
+              .locale(i18n.language)
+              .format(MONTH_NAME_FORMAT),
+          )
+          .join(', '),
+      })}
+    >
+      <Box w="fit-content">
+        <Button
+          variant={isPlanStarted ? 'default' : 'filled'}
+          disabled={lastYearMissingMonths.length > 0}
+          loading={isPending}
+          onClick={isPlanStarted ? confirmReset : start}
+        >
+          {isPlanStarted ? t('reset.button') : t('start.button', { year })}
+        </Button>
+      </Box>
+    </Tooltip>
   );
 }
