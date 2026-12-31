@@ -115,7 +115,6 @@ export const startYearForecasts = createServerFn({ method: 'POST' })
         }),
         await findSubscriptions(tx, projectId),
         lastYearTransactions,
-        lastYear,
       );
 
       await tx.yearForecast.deleteMany({ where: { year, projectId } });

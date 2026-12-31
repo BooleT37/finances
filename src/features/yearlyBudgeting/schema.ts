@@ -11,6 +11,7 @@ export const newYearForecastSchema = z.object({
   /** Set only on subscription rows, also after the subscription is deleted. */
   subscriptionName: z.string().nullable(),
   monthlySum: decimalCodec,
+  months: monthsSchema,
   oneTimeSum: decimalCodec,
 });
 
@@ -18,7 +19,6 @@ export type NewYearForecast = z.output<typeof newYearForecastSchema>;
 
 export const yearForecastSchema = newYearForecastSchema.extend({
   id: z.number(),
-  months: monthsSchema,
   isIncluded: z.boolean(),
   comment: z.string(),
 });

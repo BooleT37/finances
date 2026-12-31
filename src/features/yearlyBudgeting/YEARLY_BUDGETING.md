@@ -47,9 +47,9 @@ A plan can be started only when every month of the last year is over and has at 
 
 The plan starts with these values:
 
-- **Categories and subcategories** — the monthly average of the last year, without the subscription payments.
-- **Active subscriptions** — the current price. A yearly subscription goes to `oneTimeSum`, the rest are spread evenly over the months.
-- **Savings** — zero. How much to save is decided once the rest of the plan is clear.
+- **Categories and subcategories** — the monthly figure and the number of months of the last year, without the subscription payments. A category without transactions gets zero for 12 months.
+- **Active subscriptions** — the current price, for as many months as it's paid in: 12 for monthly subscriptions, 4 for quarterly, 2 for half-yearly. A yearly subscription goes to `oneTimeSum`.
+- **Savings** — zero, with the number of months of the last year. How much to save is decided once the rest of the plan is clear.
 
 The values are filled in once and saved. From then on the plan belongs to the user: new transactions, price changes and new subscriptions leave it as it is. Following the data would mean tracking which values were typed by hand and which were calculated, and that would overcomplicate both the logic and the usage.
 

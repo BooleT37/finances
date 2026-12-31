@@ -5,8 +5,7 @@ import type { Subscription } from '~/features/subscriptions/schema';
 import type { Transaction } from '~/features/transactions/schema';
 
 import type { NewYearForecast } from '../schema';
-import { getCountedMonths } from './finishedMonths';
-import { averageOverCountedMonths, getYearCosts } from './yearCosts';
+import { averageOverMonthsWithCosts, getYearCosts } from './yearCosts';
 
 const ZERO = new Decimal(0);
 
@@ -20,9 +19,8 @@ function buildSubscriptionForecast(
     subcategoryId,
     subscriptionId: id,
     subscriptionName: name,
-    monthlySum: isYearlySubscription
-      ? ZERO
-      : cost.dividedBy(period).toDecimalPlaces(2),
+    monthlySum: isYearlySubscription ? ZERO : cost,
+    months: isYearlySubscription ? 12 : 12 / period,
     oneTimeSum: isYearlySubscription ? cost : ZERO,
   };
 }
@@ -31,10 +29,8 @@ export function buildStartingYearForecasts(
   categories: Category[],
   subscriptions: Subscription[],
   lastYearTransactions: Transaction[],
-  lastYear: number,
 ): NewYearForecast[] {
   const plannedCategories = categories.filter((c) => c.type !== 'FROM_SAVINGS');
-  const countedMonths = getCountedMonths(lastYearTransactions, lastYear);
   const costsWithoutSubscriptions = getYearCosts(lastYearTransactions).filter(
     (cost) => cost.subscriptionId === null,
   );
@@ -42,13 +38,12 @@ export function buildStartingYearForecasts(
   return plannedCategories.flatMap((category) => {
     const subcategoryIds = [...category.subcategories.map((s) => s.id), null];
     const ownForecasts = subcategoryIds.map((subcategoryId) => {
-      const { monthlyAverage } = averageOverCountedMonths(
+      const { monthlyAverage, months } = averageOverMonthsWithCosts(
         costsWithoutSubscriptions.filter(
           (cost) =>
             cost.categoryId === category.id &&
             cost.subcategoryId === subcategoryId,
         ),
-        countedMonths,
       );
       return {
         categoryId: category.id,
@@ -59,6 +54,7 @@ export function buildStartingYearForecasts(
           category.type === 'TO_SAVINGS'
             ? ZERO
             : monthlyAverage.toDecimalPlaces(2),
+        months: months || 12,
         oneTimeSum: ZERO,
       };
     });
