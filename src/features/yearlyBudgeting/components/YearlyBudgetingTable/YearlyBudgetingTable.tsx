@@ -1,4 +1,5 @@
 import { Group, Stack, Text } from '@mantine/core';
+import { IconRepeat } from '@tabler/icons-react';
 import { useAtomValue } from 'jotai';
 import {
   MantineReactTable,
@@ -15,7 +16,6 @@ import { selectedYearAtom } from '~/stores/month';
 
 import type { YearlyBudgetingRow } from './buildYearlyBudgetingRows';
 import { StartPlanningButton } from './StartPlanningButton';
-import { SubscriptionName } from './SubscriptionName';
 import { useSaveYearForecast } from './useSaveYearForecast';
 import { useYearlyBudgetingRows } from './useYearlyBudgetingRows';
 import { useYearlyBudgetingTableColumns } from './useYearlyBudgetingTableColumns';
@@ -25,7 +25,7 @@ const FIRST_COLUMNS_OF_GROUPS = [
   'lastYear',
   'lastYearAverage',
   'plan',
-  'plan-monthlySum',
+  'plan-isIncluded',
   'comment',
 ];
 
@@ -116,11 +116,10 @@ export function YearlyBudgetingTable() {
           <Group align="center" gap="xs" wrap="nowrap">
             <MRT_ExpandButton row={row} table={tableInstance} />
             {row.original.forecast?.subscriptionName ? (
-              <SubscriptionName
-                year={year}
-                name={row.original.name}
-                forecast={row.original.forecast}
-              />
+              <Group gap={4} wrap="nowrap">
+                <IconRepeat size="1.25em" aria-label={t('subscription')} />
+                {row.original.name}
+              </Group>
             ) : (
               <NameWithOptionalIcon
                 name={row.original.name}
@@ -138,10 +137,11 @@ export function YearlyBudgetingTable() {
       className: getColumnClassName(column.id),
       style: {
         padding: '6px var(--mantine-spacing-xs)',
-        ...(row.original.forecast?.isIncluded === false && {
-          color: 'var(--mantine-color-dimmed)',
-          textDecoration: 'line-through',
-        }),
+        ...(column.parent?.id === 'plan' &&
+          row.original.forecast?.isIncluded === false && {
+            color: 'var(--mantine-color-dimmed)',
+            textDecoration: 'line-through',
+          }),
       },
     }),
     mantineTableBodyRowProps: ({ row }) => ({

@@ -1,4 +1,4 @@
-import { Text } from '@mantine/core';
+import { Text, VisuallyHidden } from '@mantine/core';
 import Decimal from 'decimal.js';
 import type { TFunction } from 'i18next';
 import {
@@ -19,6 +19,7 @@ import type {
   PlanFigures,
   YearlyBudgetingRow,
 } from './buildYearlyBudgetingRows';
+import { IncludeSubscriptionCheckbox } from './IncludeSubscriptionCheckbox';
 import type { useSaveYearForecast } from './useSaveYearForecast';
 
 const columnHelper = createMRTColumnHelper<YearlyBudgetingRow>();
@@ -122,6 +123,23 @@ function buildPlanColumns(
       id: 'plan',
       header: t('columns.plan', { year }),
       columns: [
+        columnHelper.display({
+          id: 'plan-isIncluded',
+          header: t('columns.isIncluded'),
+          Header: () => (
+            <VisuallyHidden>{t('columns.isIncluded')}</VisuallyHidden>
+          ),
+          Cell: ({ row: { original } }) =>
+            original.forecast?.subscriptionName && (
+              <IncludeSubscriptionCheckbox
+                year={year}
+                name={original.name}
+                forecast={original.forecast}
+              />
+            ),
+          enableEditing: false,
+          size: 40,
+        }),
         buildEditableSumColumn('monthlySum', t('columns.perMonth')),
         columnHelper.accessor((row) => row.months, {
           id: 'plan-months',

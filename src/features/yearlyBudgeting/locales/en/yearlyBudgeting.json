@@ -4,6 +4,7 @@
     "actual": "Actual {{year}}",
     "total": "Total",
     "plan": "Plan {{year}}",
+    "isIncluded": "Included",
     "perMonth": "Per month",
     "months": "# months",
     "oneTime": "One-time",

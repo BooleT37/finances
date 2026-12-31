@@ -9,6 +9,7 @@ type YearlyColumn =
   | 'lastYearAverage'
   | 'lastYearMonths'
   | 'lastYearTotal'
+  | 'plan-isIncluded'
   | 'plan-monthlySum'
   | 'plan-months'
   | 'plan-oneTimeSum'
@@ -148,9 +149,12 @@ test.describe('Yearly budgeting', () => {
     const развлеченияRow = getRow(page, 'Развлечения');
     const netflixRow = getRow(page, 'Netflix');
     const другоеRow = getRow(page, 'Другое');
-    const netflixCheckbox = page.getByRole('checkbox', {
-      name: 'Учитывать Netflix в плане',
-    });
+    const netflixCheckbox = getCell(netflixRow, 'plan-isIncluded').getByRole(
+      'checkbox',
+      {
+        name: 'Учитывать Netflix в плане',
+      },
+    );
     await expandRow(развлеченияRow);
 
     await editCell(другоеRow, 'plan-monthlySum', '1500.5');
@@ -186,6 +190,24 @@ test.describe('Yearly budgeting', () => {
       '-€1 500.50',
     );
     await expect(getCell(netflixRow, 'plan-monthlySum')).toHaveText('-€20.00');
+    const crossedOut = /line-through/;
+    for (const column of [
+      'plan-monthlySum',
+      'plan-months',
+      'plan-oneTimeSum',
+      'plan-total',
+    ] as const) {
+      await expect(getCell(netflixRow, column)).toHaveCSS(
+        'text-decoration',
+        crossedOut,
+      );
+    }
+    for (const column of ['lastYearTotal', 'comment'] as const) {
+      await expect(getCell(netflixRow, column)).not.toHaveCSS(
+        'text-decoration',
+        crossedOut,
+      );
+    }
 
     // A subcategory without a plan row gets one
     await expandRow(getRow(page, 'Зарплата'));

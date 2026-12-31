@@ -4,6 +4,7 @@
     "actual": "Факт {{year}}",
     "total": "Всего",
     "plan": "План {{year}}",
+    "isIncluded": "Учитывать",
     "perMonth": "В месяц",
     "months": "# месяцев",
     "oneTime": "Разово",
