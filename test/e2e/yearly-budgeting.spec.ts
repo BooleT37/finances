@@ -464,6 +464,29 @@ test.describe('Yearly budgeting', () => {
     ).toHaveText('Категории: 2Развлечения-€1 394.00Продукты-€30.00');
   });
 
+  test('shows in which months of last year there were transactions', async ({
+    page,
+    seedData,
+  }) => {
+    await createMonthlySpending(seedData, [0, 2]);
+    await openYearView(page);
+
+    const развлеченияRow = getRow(page, 'Развлечения');
+    await getCell(развлеченияRow, 'lastYearMonths').getByText('2').hover();
+    const popup = page.getByRole('dialog').filter({ hasText: 'По месяцам' });
+    await expect(popup).toContainText(
+      'январь-€112.00февраль€0.00март-€112.00апрель€0.00',
+    );
+    await expect(popup).toContainText('декабрь€0.00');
+
+    const getColor = (month: string) =>
+      popup
+        .getByText(month, { exact: true })
+        .evaluate((element) => getComputedStyle(element).color);
+    expect(await getColor('март')).toBe(await getColor('январь'));
+    expect(await getColor('февраль')).not.toBe(await getColor('январь'));
+  });
+
   test('expands and collapses all rows', async ({ page, seedData }) => {
     await createPlan(seedData);
     await openYearView(page);

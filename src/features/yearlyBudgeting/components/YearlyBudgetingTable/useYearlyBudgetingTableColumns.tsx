@@ -25,7 +25,11 @@ import type {
   YearlyBudgetingRow,
 } from './buildYearlyBudgetingRows';
 import { IncludeSubscriptionCheckbox } from './IncludeSubscriptionCheckbox';
-import { LastYearGroupTotalCell, LastYearTotalCell } from './LastYearTotalCell';
+import {
+  LastYearGroupTotalCell,
+  LastYearMonthsCell,
+  LastYearTotalCell,
+} from './LastYearCells';
 import { ResetPlanButton, StartPlanButton } from './PlanButtons';
 import type { useSaveYearForecast } from './useSaveYearForecast';
 
@@ -273,6 +277,10 @@ export function useYearlyBudgetingTableColumns(
           columnHelper.accessor((row) => row.lastYear.months, {
             id: 'lastYearMonths',
             header: t('columns.months'),
+            Cell: ({ row: { original } }) =>
+              original.lastYear.months !== undefined && (
+                <LastYearMonthsCell row={original} />
+              ),
             enableSorting: false,
             enableEditing: false,
             size: 90,

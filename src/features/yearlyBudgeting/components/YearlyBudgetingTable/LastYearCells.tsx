@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { useFormatComponentName } from '~/features/transactions/utils/useFormatComponentName';
 import {
   sortLargestFirst,
+  sumCostsByMonth,
   type YearCost,
 } from '~/features/yearlyBudgeting/utils/yearCosts';
 import { CostList } from '~/shared/components/CostList';
-import { DATE_FORMAT } from '~/shared/constants';
+import { DATE_FORMAT, MONTH_NAME_FORMAT } from '~/shared/constants';
 import { costToString } from '~/shared/utils/costToString';
+import { getToday } from '~/shared/utils/today';
 
 import type { YearlyBudgetingRow } from './buildYearlyBudgetingRows';
 
@@ -56,17 +58,38 @@ function CategoryList({ categories }: { categories: YearlyBudgetingRow[] }) {
   );
 }
 
-function TotalWithBreakdown({
+function MonthList({ costs }: { costs: YearCost[] }) {
+  const { t, i18n } = useTranslation('yearlyBudgeting');
+
+  return (
+    <CostList
+      title={t('monthBreakdown')}
+      items={sumCostsByMonth(costs).map(({ month, total, hasCosts }) => ({
+        key: String(month),
+        name: getToday()
+          .month(month)
+          .locale(i18n.language)
+          .format(MONTH_NAME_FORMAT),
+        cost: total,
+        secondary: !hasCosts,
+      }))}
+    />
+  );
+}
+
+function ValueWithBreakdown({
   row,
+  value,
   breakdown,
 }: {
   row: YearlyBudgetingRow;
+  value: ReactNode;
   breakdown: ReactNode;
 }) {
-  const total = <Text size="sm">{costToString(row.lastYear.total)}</Text>;
+  const text = <Text size="sm">{value}</Text>;
 
   if (row.lastYearCosts.length === 0) {
-    return total;
+    return text;
   }
 
   return (
@@ -77,16 +100,27 @@ function TotalWithBreakdown({
       shadow="md"
       openDelay={150}
     >
-      <HoverCard.Target>{total}</HoverCard.Target>
+      <HoverCard.Target>{text}</HoverCard.Target>
       <HoverCard.Dropdown>{breakdown}</HoverCard.Dropdown>
     </HoverCard>
   );
 }
 
+export function LastYearMonthsCell({ row }: { row: YearlyBudgetingRow }) {
+  return (
+    <ValueWithBreakdown
+      row={row}
+      value={row.lastYear.months}
+      breakdown={<MonthList costs={row.lastYearCosts} />}
+    />
+  );
+}
+
 export function LastYearTotalCell({ row }: { row: YearlyBudgetingRow }) {
   return (
-    <TotalWithBreakdown
+    <ValueWithBreakdown
       row={row}
+      value={costToString(row.lastYear.total)}
       breakdown={<TransactionList costs={row.lastYearCosts} />}
     />
   );
@@ -95,8 +129,9 @@ export function LastYearTotalCell({ row }: { row: YearlyBudgetingRow }) {
 /** Lists categories: among all transactions of a group, the rent would hide the rest. */
 export function LastYearGroupTotalCell({ row }: { row: YearlyBudgetingRow }) {
   return (
-    <TotalWithBreakdown
+    <ValueWithBreakdown
       row={row}
+      value={costToString(row.lastYear.total)}
       breakdown={<CategoryList categories={row.subRows ?? []} />}
     />
   );

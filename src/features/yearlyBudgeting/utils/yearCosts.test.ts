@@ -4,6 +4,7 @@ import {
   averageOverMonthsWithCosts,
   getYearCosts,
   sortLargestFirst,
+  sumCostsByMonth,
 } from './yearCosts';
 
 describe('getYearCosts', () => {
@@ -64,6 +65,31 @@ describe('sortLargestFirst', () => {
       'Январь',
       'Март',
     ]);
+  });
+});
+
+describe('sumCostsByMonth', () => {
+  const months = sumCostsByMonth(
+    getYearCosts([
+      makeTransaction('2023-01-05', -30),
+      makeTransaction('2023-01-20', -10),
+      makeTransaction('2023-07-05', -20),
+      makeTransaction('2023-07-15', 20),
+    ]),
+  );
+
+  it('lists all months of the year with their totals', () => {
+    expect(months.map(({ month }) => month)).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    ]);
+    expect(months[0].total.toNumber()).toBe(-40);
+    expect(months[1].total.toNumber()).toBe(0);
+  });
+
+  it('tells a month without costs from a month where they add up to zero', () => {
+    expect(months[1].hasCosts).toBe(false);
+    expect(months[6].total.toNumber()).toBe(0);
+    expect(months[6].hasCosts).toBe(true);
   });
 });
 

@@ -21,6 +21,7 @@
     "categories": "Categories: {{count}}",
     "noName": "[No name]"
   },
+  "monthBreakdown": "By month",
   "start": {
     "button": "Start planning {{year}}",
     "error": "Could not fill in the plan",

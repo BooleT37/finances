@@ -1,5 +1,6 @@
 import type { Dayjs } from 'dayjs';
 import type Decimal from 'decimal.js';
+import { range } from 'ramda';
 
 import type { Transaction } from '~/features/transactions/schema';
 import { costWithoutComponents } from '~/features/transactions/utils/costWithoutComponents';
@@ -54,6 +55,18 @@ export const sortLargestFirst = (costs: YearCost[]) =>
 
 const sumCosts = (costs: YearCost[]) =>
   decimalSum(...costs.map(({ cost }) => cost));
+
+export function sumCostsByMonth(costs: YearCost[]) {
+  const costsByMonth = Object.groupBy(costs, ({ date }) => date.month());
+  return range(0, 12).map((month) => {
+    const monthCosts = costsByMonth[month] ?? [];
+    return {
+      month,
+      total: sumCosts(monthCosts),
+      hasCosts: monthCosts.length > 0,
+    };
+  });
+}
 
 export function averageOverMonthsWithCosts(costs: YearCost[]): YearFigures {
   const costsByMonth = Object.values(
